@@ -1,0 +1,103 @@
+package com.esposte.prestajava.entities;
+
+import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.XmlHelper;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+
+/**
+ * Generated entity for the PrestaShop 'tax_rules' resource.
+ * Tested against PrestaShop 8.x. Re-generate with prestajava-codegen if the schema changes.
+ */
+public class TaxRule implements PSEntity {
+
+    private Integer id;
+    private Integer idTaxRulesGroup;
+    private Integer idState;
+    private Integer idCountry;
+    private String zipcodeFrom;
+    private String zipcodeTo;
+    private Integer idTax;
+    private String behavior;
+    private String description;
+
+    @Override
+    public String resourceName() { return "tax_rules"; }
+
+    @Override
+    public Integer getId() { return id; }
+
+    @Override
+    public void setId(Integer id) { this.id = id; }
+
+    @Override
+    public Element toXml(Document doc) {
+        Element el = doc.createElement("tax_rule");
+        XmlHelper.writeInt(el, "id", id);
+        XmlHelper.writeInt(el, "id_tax_rules_group", idTaxRulesGroup);
+        XmlHelper.writeInt(el, "id_state", idState);
+        XmlHelper.writeInt(el, "id_country", idCountry);
+        XmlHelper.writeString(el, "zipcode_from", zipcodeFrom);
+        XmlHelper.writeString(el, "zipcode_to", zipcodeTo);
+        XmlHelper.writeInt(el, "id_tax", idTax);
+        XmlHelper.writeString(el, "behavior", behavior);
+        XmlHelper.writeString(el, "description", description);
+        return el;
+    }
+
+    @Override
+    public void fromXml(Element el) {
+        this.id = XmlHelper.readInt(el, "id");
+        this.idTaxRulesGroup = XmlHelper.readInt(el, "id_tax_rules_group");
+        this.idState = XmlHelper.readInt(el, "id_state");
+        this.idCountry = XmlHelper.readInt(el, "id_country");
+        this.zipcodeFrom = XmlHelper.readString(el, "zipcode_from");
+        this.zipcodeTo = XmlHelper.readString(el, "zipcode_to");
+        this.idTax = XmlHelper.readInt(el, "id_tax");
+        this.behavior = XmlHelper.readString(el, "behavior");
+        this.description = XmlHelper.readString(el, "description");
+    }
+
+    /**
+     * Validates required fields and max-size constraints before sending to the API.
+     * @throws IllegalStateException if validation fails
+     */
+    public void validate() {
+        if (idTaxRulesGroup == null) throw new IllegalStateException("'id_tax_rules_group' is required");
+        if (idCountry == null) throw new IllegalStateException("'id_country' is required");
+        if (idTax == null) throw new IllegalStateException("'id_tax' is required");
+    }
+
+    public Integer getIdTaxRulesGroup() { return idTaxRulesGroup; }
+
+    public void setIdTaxRulesGroup(Integer idTaxRulesGroup) { this.idTaxRulesGroup = idTaxRulesGroup; }
+
+    public Integer getIdState() { return idState; }
+
+    public void setIdState(Integer idState) { this.idState = idState; }
+
+    public Integer getIdCountry() { return idCountry; }
+
+    public void setIdCountry(Integer idCountry) { this.idCountry = idCountry; }
+
+    public String getZipcodeFrom() { return zipcodeFrom; }
+
+    public void setZipcodeFrom(String zipcodeFrom) { this.zipcodeFrom = zipcodeFrom; }
+
+    public String getZipcodeTo() { return zipcodeTo; }
+
+    public void setZipcodeTo(String zipcodeTo) { this.zipcodeTo = zipcodeTo; }
+
+    public Integer getIdTax() { return idTax; }
+
+    public void setIdTax(Integer idTax) { this.idTax = idTax; }
+
+    public String getBehavior() { return behavior; }
+
+    public void setBehavior(String behavior) { this.behavior = behavior; }
+
+    public String getDescription() { return description; }
+
+    public void setDescription(String description) { this.description = description; }
+
+}

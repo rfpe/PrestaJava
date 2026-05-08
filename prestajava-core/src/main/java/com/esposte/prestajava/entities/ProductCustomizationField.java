@@ -1,0 +1,91 @@
+package com.esposte.prestajava.entities;
+
+import com.esposte.prestajava.core.MultiLangField;
+import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.XmlHelper;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+
+/**
+ * Generated entity for the PrestaShop 'product_customization_fields' resource.
+ * Tested against PrestaShop 8.x. Re-generate with prestajava-codegen if the schema changes.
+ */
+public class ProductCustomizationField implements PSEntity {
+
+    private Integer id;
+    private Integer idProduct;
+    private String type;
+    private String required;
+    private String isModule;
+    private String isDeleted;
+    private MultiLangField name;
+
+    @Override
+    public String resourceName() { return "product_customization_fields"; }
+
+    @Override
+    public Integer getId() { return id; }
+
+    @Override
+    public void setId(Integer id) { this.id = id; }
+
+    @Override
+    public Element toXml(Document doc) {
+        Element el = doc.createElement("product_customization_field");
+        XmlHelper.writeInt(el, "id", id);
+        XmlHelper.writeInt(el, "id_product", idProduct);
+        XmlHelper.writeString(el, "type", type);
+        XmlHelper.writeString(el, "required", required);
+        XmlHelper.writeString(el, "is_module", isModule);
+        XmlHelper.writeString(el, "is_deleted", isDeleted);
+        XmlHelper.writeMultiLang(el, "name", name);
+        return el;
+    }
+
+    @Override
+    public void fromXml(Element el) {
+        this.id = XmlHelper.readInt(el, "id");
+        this.idProduct = XmlHelper.readInt(el, "id_product");
+        this.type = XmlHelper.readString(el, "type");
+        this.required = XmlHelper.readString(el, "required");
+        this.isModule = XmlHelper.readString(el, "is_module");
+        this.isDeleted = XmlHelper.readString(el, "is_deleted");
+        this.name = XmlHelper.readMultiLang(el, "name");
+    }
+
+    /**
+     * Validates required fields and max-size constraints before sending to the API.
+     * @throws IllegalStateException if validation fails
+     */
+    public void validate() {
+        if (idProduct == null) throw new IllegalStateException("'id_product' is required");
+        if (type == null) throw new IllegalStateException("'type' is required");
+        if (required == null) throw new IllegalStateException("'required' is required");
+        if (name == null) throw new IllegalStateException("'name' is required");
+    }
+
+    public Integer getIdProduct() { return idProduct; }
+
+    public void setIdProduct(Integer idProduct) { this.idProduct = idProduct; }
+
+    public String getType() { return type; }
+
+    public void setType(String type) { this.type = type; }
+
+    public String getRequired() { return required; }
+
+    public void setRequired(String required) { this.required = required; }
+
+    public String getIsModule() { return isModule; }
+
+    public void setIsModule(String isModule) { this.isModule = isModule; }
+
+    public String getIsDeleted() { return isDeleted; }
+
+    public void setIsDeleted(String isDeleted) { this.isDeleted = isDeleted; }
+
+    public MultiLangField getName() { return name; }
+
+    public void setName(MultiLangField name) { this.name = name; }
+
+}

@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.esposte</groupId>
+        <artifactId>prestajava</artifactId>
+        <version>0.2</version>
+    </parent>
+
+    <artifactId>prestajava-core</artifactId>
+    <packaging>jar</packaging>
+    <name>PrestaJava Core</name>
+    <description>Zero-dependency Java client library for the PrestaShop 8.x WebService REST API (not yet validated on PrestaShop 9)</description>
+
+    <!-- No runtime dependencies: HTTP via java.net.http.HttpClient (Java 11+),
+         XML via javax.xml.parsers (built-in DOM). -->
+    <dependencies>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.tomakehurst</groupId>
+            <artifactId>wiremock-jre8</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+        </dependency>
+    </dependencies>
+</project>

@@ -1,0 +1,173 @@
+package com.esposte.prestajava.entities;
+
+import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.XmlHelper;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+
+/**
+ * Generated entity for the PrestaShop 'carts' resource.
+ * Tested against PrestaShop 8.x. Re-generate with prestajava-codegen if the schema changes.
+ */
+public class Cart implements PSEntity {
+
+    private Integer id;
+    private Integer idAddressDelivery;
+    private Integer idAddressInvoice;
+    private Integer idCurrency;
+    private Integer idCustomer;
+    private Integer idGuest;
+    private Integer idLang;
+    private Integer idShopGroup;
+    private Integer idShop;
+    private Integer idCarrier;
+    private Boolean recyclable;
+    private Boolean gift;
+    private String giftMessage;
+    private String mobileTheme;
+    private String deliveryOption;
+    private String secureKey;
+    private String allowSeperatedPackage;
+    private java.time.LocalDateTime dateAdd;
+    private java.time.LocalDateTime dateUpd;
+
+    @Override
+    public String resourceName() { return "carts"; }
+
+    @Override
+    public Integer getId() { return id; }
+
+    @Override
+    public void setId(Integer id) { this.id = id; }
+
+    @Override
+    public Element toXml(Document doc) {
+        Element el = doc.createElement("cart");
+        XmlHelper.writeInt(el, "id", id);
+        XmlHelper.writeInt(el, "id_address_delivery", idAddressDelivery);
+        XmlHelper.writeInt(el, "id_address_invoice", idAddressInvoice);
+        XmlHelper.writeInt(el, "id_currency", idCurrency);
+        XmlHelper.writeInt(el, "id_customer", idCustomer);
+        XmlHelper.writeInt(el, "id_guest", idGuest);
+        XmlHelper.writeInt(el, "id_lang", idLang);
+        XmlHelper.writeInt(el, "id_shop_group", idShopGroup);
+        XmlHelper.writeInt(el, "id_shop", idShop);
+        XmlHelper.writeInt(el, "id_carrier", idCarrier);
+        XmlHelper.writeBoolean(el, "recyclable", recyclable);
+        XmlHelper.writeBoolean(el, "gift", gift);
+        XmlHelper.writeString(el, "gift_message", giftMessage);
+        XmlHelper.writeString(el, "mobile_theme", mobileTheme);
+        XmlHelper.writeString(el, "delivery_option", deliveryOption);
+        XmlHelper.writeString(el, "secure_key", secureKey);
+        XmlHelper.writeString(el, "allow_seperated_package", allowSeperatedPackage);
+        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.toString() : null);
+        XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.toString() : null);
+        return el;
+    }
+
+    @Override
+    public void fromXml(Element el) {
+        this.id = XmlHelper.readInt(el, "id");
+        this.idAddressDelivery = XmlHelper.readInt(el, "id_address_delivery");
+        this.idAddressInvoice = XmlHelper.readInt(el, "id_address_invoice");
+        this.idCurrency = XmlHelper.readInt(el, "id_currency");
+        this.idCustomer = XmlHelper.readInt(el, "id_customer");
+        this.idGuest = XmlHelper.readInt(el, "id_guest");
+        this.idLang = XmlHelper.readInt(el, "id_lang");
+        this.idShopGroup = XmlHelper.readInt(el, "id_shop_group");
+        this.idShop = XmlHelper.readInt(el, "id_shop");
+        this.idCarrier = XmlHelper.readInt(el, "id_carrier");
+        this.recyclable = XmlHelper.readBoolean(el, "recyclable");
+        this.gift = XmlHelper.readBoolean(el, "gift");
+        this.giftMessage = XmlHelper.readString(el, "gift_message");
+        this.mobileTheme = XmlHelper.readString(el, "mobile_theme");
+        this.deliveryOption = XmlHelper.readString(el, "delivery_option");
+        this.secureKey = XmlHelper.readString(el, "secure_key");
+        this.allowSeperatedPackage = XmlHelper.readString(el, "allow_seperated_package");
+        { String _v = XmlHelper.readString(el, "date_add"); this.dateAdd = (_v != null && !_v.isEmpty() && !_v.startsWith("0000")) ? java.time.LocalDateTime.parse(_v.replace(" ", "T")) : null; }
+        { String _v = XmlHelper.readString(el, "date_upd"); this.dateUpd = (_v != null && !_v.isEmpty() && !_v.startsWith("0000")) ? java.time.LocalDateTime.parse(_v.replace(" ", "T")) : null; }
+    }
+
+    /**
+     * Validates required fields and max-size constraints before sending to the API.
+     * @throws IllegalStateException if validation fails
+     */
+    public void validate() {
+        if (idCurrency == null) throw new IllegalStateException("'id_currency' is required");
+        if (idLang == null) throw new IllegalStateException("'id_lang' is required");
+        if (secureKey != null && secureKey.length() > 32) throw new IllegalStateException("'secure_key' exceeds max length of 32");
+    }
+
+    public Integer getIdAddressDelivery() { return idAddressDelivery; }
+
+    public void setIdAddressDelivery(Integer idAddressDelivery) { this.idAddressDelivery = idAddressDelivery; }
+
+    public Integer getIdAddressInvoice() { return idAddressInvoice; }
+
+    public void setIdAddressInvoice(Integer idAddressInvoice) { this.idAddressInvoice = idAddressInvoice; }
+
+    public Integer getIdCurrency() { return idCurrency; }
+
+    public void setIdCurrency(Integer idCurrency) { this.idCurrency = idCurrency; }
+
+    public Integer getIdCustomer() { return idCustomer; }
+
+    public void setIdCustomer(Integer idCustomer) { this.idCustomer = idCustomer; }
+
+    public Integer getIdGuest() { return idGuest; }
+
+    public void setIdGuest(Integer idGuest) { this.idGuest = idGuest; }
+
+    public Integer getIdLang() { return idLang; }
+
+    public void setIdLang(Integer idLang) { this.idLang = idLang; }
+
+    public Integer getIdShopGroup() { return idShopGroup; }
+
+    public void setIdShopGroup(Integer idShopGroup) { this.idShopGroup = idShopGroup; }
+
+    public Integer getIdShop() { return idShop; }
+
+    public void setIdShop(Integer idShop) { this.idShop = idShop; }
+
+    public Integer getIdCarrier() { return idCarrier; }
+
+    public void setIdCarrier(Integer idCarrier) { this.idCarrier = idCarrier; }
+
+    public Boolean getRecyclable() { return recyclable; }
+
+    public void setRecyclable(Boolean recyclable) { this.recyclable = recyclable; }
+
+    public Boolean getGift() { return gift; }
+
+    public void setGift(Boolean gift) { this.gift = gift; }
+
+    public String getGiftMessage() { return giftMessage; }
+
+    public void setGiftMessage(String giftMessage) { this.giftMessage = giftMessage; }
+
+    public String getMobileTheme() { return mobileTheme; }
+
+    public void setMobileTheme(String mobileTheme) { this.mobileTheme = mobileTheme; }
+
+    public String getDeliveryOption() { return deliveryOption; }
+
+    public void setDeliveryOption(String deliveryOption) { this.deliveryOption = deliveryOption; }
+
+    public String getSecureKey() { return secureKey; }
+
+    public void setSecureKey(String secureKey) { this.secureKey = secureKey; }
+
+    public String getAllowSeperatedPackage() { return allowSeperatedPackage; }
+
+    public void setAllowSeperatedPackage(String allowSeperatedPackage) { this.allowSeperatedPackage = allowSeperatedPackage; }
+
+    public java.time.LocalDateTime getDateAdd() { return dateAdd; }
+
+    public void setDateAdd(java.time.LocalDateTime dateAdd) { this.dateAdd = dateAdd; }
+
+    public java.time.LocalDateTime getDateUpd() { return dateUpd; }
+
+    public void setDateUpd(java.time.LocalDateTime dateUpd) { this.dateUpd = dateUpd; }
+
+}
