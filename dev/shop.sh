@@ -3,6 +3,7 @@
 #
 #   dev/shop.sh up      start (first run installs the shop, ~2-4 min) and configure the API
 #   dev/shop.sh status  show whether the API answers
+#   dev/shop.sh logs    last 200 log lines of the shop and database containers
 #   dev/shop.sh down    stop and delete everything (containers, database)
 #
 # Shop:  http://localhost:8080   Admin: http://localhost:8080/adminABACATE (admin-dev on 9.x)
@@ -10,7 +11,7 @@
 # API key: $PRESTASHOP_API_KEY, or the fixed local-only dev key below.
 #
 # Other versions, or several shops side by side, via environment variables:
-#   PS_VERSION=8.2.9 SHOP_PORT=8082 MYSQL_PORT=3382 dev/shop.sh up
+#   PS_VERSION=9.2.1 SHOP_PORT=8090 MYSQL_PORT=3390 dev/shop.sh up
 #   PS_VERSION      prestashop/prestashop image tag (default 8.2.9)
 #   MYSQL_VERSION   mysql image tag (default 5.7)
 #   SHOP_PORT       shop port on 127.0.0.1 (default 8080)
@@ -75,11 +76,14 @@ case "${1:-}" in
   status)
     echo "GET $URL/api/ -> HTTP $(api_status)"
     ;;
+  logs)
+    "${COMPOSE[@]}" logs --tail 200
+    ;;
   down)
     "${COMPOSE[@]}" down -v
     ;;
   *)
-    echo "usage: $0 up|status|down" >&2
+    echo "usage: $0 up|status|logs|down" >&2
     exit 2
     ;;
 esac
