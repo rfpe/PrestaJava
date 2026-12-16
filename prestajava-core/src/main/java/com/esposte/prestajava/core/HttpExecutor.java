@@ -3,6 +3,7 @@ package com.esposte.prestajava.core;
 import com.esposte.prestajava.core.exception.*;
 
 import java.io.File;
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -70,36 +71,39 @@ public class HttpExecutor {
      * Returns the raw XML response.
      */
     public String uploadImage(String path, File imageFile) {
+        byte[] fileBytes;
         try {
-            String boundary = UUID.randomUUID().toString();
-            byte[] fileBytes = Files.readAllBytes(imageFile.toPath());
-            // Strip characters that could break out of the quoted filename or inject
-            // extra multipart headers (quotes, backslashes, CR/LF and other control chars).
-            String fileName = imageFile.getName().replaceAll("[\"\\\\\\p{Cntrl}]", "_");
-
-            String header = "--" + boundary + "\r\n"
-                    + "Content-Disposition: form-data; name=\"image\"; filename=\"" + fileName + "\"\r\n"
-                    + "Content-Type: " + detectMimeType(fileName) + "\r\n\r\n";
-            String footer = "\r\n--" + boundary + "--\r\n";
-
-            byte[] headerBytes = header.getBytes(StandardCharsets.UTF_8);
-            byte[] footerBytes = footer.getBytes(StandardCharsets.UTF_8);
-            byte[] body = new byte[headerBytes.length + fileBytes.length + footerBytes.length];
-            System.arraycopy(headerBytes, 0, body, 0, headerBytes.length);
-            System.arraycopy(fileBytes, 0, body, headerBytes.length, fileBytes.length);
-            System.arraycopy(footerBytes, 0, body, headerBytes.length + fileBytes.length, footerBytes.length);
-
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(baseUrl + "api/" + path))
-                    .timeout(Duration.ofSeconds(30))
-                    .header("Authorization", basicAuthHeader)
-                    .header("Content-Type", "multipart/form-data; boundary=" + boundary)
-                    .POST(HttpRequest.BodyPublishers.ofByteArray(body))
-                    .build();
-            return execute(request);
-        } catch (Exception e) {
-            throw new PSApiException(0, "Image upload failed: " + e.getMessage(), e);
+            fileBytes = Files.readAllBytes(imageFile.toPath());
+        } catch (IOException e) {
+            throw new PSApiException(0, "Image upload failed: cannot read " + imageFile + ": " + e.getMessage(), e);
         }
+        // Only the file read is wrapped: HTTP errors keep their specific type
+        // (PSAuthException, PSValidationException, ...) from execute().
+        String boundary = UUID.randomUUID().toString();
+        // Strip characters that could break out of the quoted filename or inject
+        // extra multipart headers (quotes, backslashes, CR/LF and other control chars).
+        String fileName = imageFile.getName().replaceAll("[\"\\\\\\p{Cntrl}]", "_");
+
+        String header = "--" + boundary + "\r\n"
+                + "Content-Disposition: form-data; name=\"image\"; filename=\"" + fileName + "\"\r\n"
+                + "Content-Type: " + detectMimeType(fileName) + "\r\n\r\n";
+        String footer = "\r\n--" + boundary + "--\r\n";
+
+        byte[] headerBytes = header.getBytes(StandardCharsets.UTF_8);
+        byte[] footerBytes = footer.getBytes(StandardCharsets.UTF_8);
+        byte[] body = new byte[headerBytes.length + fileBytes.length + footerBytes.length];
+        System.arraycopy(headerBytes, 0, body, 0, headerBytes.length);
+        System.arraycopy(fileBytes, 0, body, headerBytes.length, fileBytes.length);
+        System.arraycopy(footerBytes, 0, body, headerBytes.length + fileBytes.length, footerBytes.length);
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "api/" + path))
+                .timeout(Duration.ofSeconds(30))
+                .header("Authorization", basicAuthHeader)
+                .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+                .POST(HttpRequest.BodyPublishers.ofByteArray(body))
+                .build();
+        return execute(request);
     }
 
     // -------------------------------------------------------------------------
@@ -138,9 +142,11 @@ public class HttpExecutor {
             HttpResponse<String> response = httpClient.send(request,
                     HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             return handleResponse(response);
-        } catch (PSException e) {
-            throw e;
-        } catch (Exception e) {
+        } catch (InterruptedException e) {
+            // Restore the flag so callers (executors, cancellation) still see the interrupt
+            Thread.currentThread().interrupt();
+            throw new PSApiException(0, "HTTP request interrupted", e);
+        } catch (IOException e) {
             throw new PSApiException(0, "HTTP request failed: " + e.getMessage(), e);
         }
     }

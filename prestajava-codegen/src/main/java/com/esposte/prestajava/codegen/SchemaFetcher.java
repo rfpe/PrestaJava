@@ -70,9 +70,10 @@ public class SchemaFetcher {
                         + "': HTTP " + response.statusCode());
             }
             return response.body();
-        } catch (RuntimeException e) {
-            throw e;
-        } catch (Exception e) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Interrupted while fetching schema for '" + resource + "'", e);
+        } catch (IOException e) {
             throw new RuntimeException("Failed to fetch schema for '" + resource + "': " + e.getMessage(), e);
         }
     }
@@ -101,9 +102,10 @@ public class SchemaFetcher {
                 throw new RuntimeException("Resource discovery failed: HTTP " + response.statusCode());
             }
             return parseResourceNames(response.body());
-        } catch (RuntimeException e) {
-            throw e;
-        } catch (Exception e) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Interrupted during resource discovery", e);
+        } catch (IOException e) {
             throw new RuntimeException("Resource discovery failed: " + e.getMessage(), e);
         }
     }
