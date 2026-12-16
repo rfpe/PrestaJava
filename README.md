@@ -30,7 +30,7 @@ A type-safe, zero-dependency Java client library for the PrestaShop WebService R
 - **Fluent filter API** — chainable filters, sorting, pagination, and field selection
 - **Multilingual field support** — first-class handling of `<language id="N">` fields
 - **Strong typing** — 68 pre-generated entity classes covering all standard PrestaShop resources
-- **Zero runtime dependencies** — uses only Java 11 built-ins (`java.net.http`, DOM XML)
+- **Zero runtime dependencies** — uses only Java 11 built-ins (`java.net.http`, DOM XML); tested on Java 11, 17, 21 and 25
 - **Structured error handling** — domain-specific exceptions with field-level validation messages
 - **Image upload** — multipart upload support for product images
 - **Code generator CLI** — auto-generate entity classes from any live shop's schema introspection endpoint
@@ -244,7 +244,7 @@ GitHub Actions (free for public repositories) runs on every push and pull reques
 
 | Workflow | What it does |
 |---|---|
-| [`ci.yml`](.github/workflows/ci.yml) | Builds and tests on JDK 11, 17 and 21, measures coverage with JaCoCo, then sends results to [SonarQube Cloud](https://sonarcloud.io/summary/new_code?id=rfpe_PrestaJava) for static analysis. |
+| [`ci.yml`](.github/workflows/ci.yml) | Builds and tests on JDK 11, 17, 21 and 25 (the LTS releases from the minimum, Java 11, up), measures coverage with JaCoCo, then sends results to [SonarQube Cloud](https://sonarcloud.io/summary/new_code?id=rfpe_PrestaJava) for static analysis. |
 | [`codeql.yml`](.github/workflows/codeql.yml) | GitHub CodeQL security scan (also weekly). Findings appear under **Security → Code scanning**. |
 | [`dependabot.yml`](.github/dependabot.yml) | Weekly pull requests for outdated Maven dependencies and Actions. |
 
