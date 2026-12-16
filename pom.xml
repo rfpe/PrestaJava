@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -23,7 +23,7 @@
         <junit.version>4.13.2</junit.version>
         <wiremock.version>2.35.1</wiremock.version>
         <lombok.version>1.18.32</lombok.version>
-        <slf4j.version>1.7.36</slf4j.version>
+        <slf4j.version>2.0.20</slf4j.version>
         <jacoco.version>0.8.16</jacoco.version>
 
         <!-- SonarQube Cloud (free for public repos). Run from CI: see .github/workflows/ci.yml -->
