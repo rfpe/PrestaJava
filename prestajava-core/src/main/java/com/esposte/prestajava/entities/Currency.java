@@ -62,12 +62,12 @@ public class Currency implements PSEntity {
         XmlHelper.writeMultiLang(el, "symbol", symbol);
         XmlHelper.writeString(el, "iso_code", isoCode);
         XmlHelper.writeString(el, "numeric_iso_code", numericIsoCode);
-        XmlHelper.writeString(el, "precision", precision);
+        XmlHelper.writeString(el, "precision", precision == null || precision.isEmpty() ? null : precision);
         XmlHelper.writeDecimal(el, "conversion_rate", conversionRate);
         XmlHelper.writeBoolean(el, "deleted", deleted);
         XmlHelper.writeBoolean(el, "active", active);
-        XmlHelper.writeString(el, "unofficial", unofficial);
-        XmlHelper.writeString(el, "modified", modified);
+        XmlHelper.writeString(el, "unofficial", unofficial == null || unofficial.isEmpty() ? null : unofficial);
+        XmlHelper.writeString(el, "modified", modified == null || modified.isEmpty() ? null : modified);
         XmlHelper.writeMultiLang(el, "pattern", pattern);
         unmappedFields.appendTo(el);
         return el;

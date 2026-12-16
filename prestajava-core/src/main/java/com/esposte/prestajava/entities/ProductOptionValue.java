@@ -43,7 +43,7 @@ public class ProductOptionValue implements PSEntity {
         XmlHelper.writeInt(el, "id", id);
         XmlHelper.writeInt(el, "id_attribute_group", idAttributeGroup);
         XmlHelper.writeString(el, "color", color);
-        XmlHelper.writeString(el, "position", position);
+        XmlHelper.writeString(el, "position", position == null || position.isEmpty() ? null : position);
         XmlHelper.writeMultiLang(el, "name", name);
         unmappedFields.appendTo(el);
         return el;

@@ -207,7 +207,7 @@ public class LiveShopTest {
 
     /**
      * Fields PrestaShop itself changes on every PUT, whatever the request contains (checked with
-     * plain curl requests on 8.0.5): customers get a new last_passwd_gen and lose their
+     * plain curl requests on 8.0.5 and 8.2.9): customers get a new last_passwd_gen and lose their
      * secure_key, which is read-only and so cannot be sent back.
      */
     private static final Map<String, List<String>> SERVER_SIDE_CHANGES = Map.of(

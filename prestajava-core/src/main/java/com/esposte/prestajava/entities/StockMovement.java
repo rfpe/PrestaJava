@@ -90,11 +90,11 @@ public class StockMovement implements PSEntity {
         XmlHelper.writeString(el, "upc", upc);
         XmlHelper.writeString(el, "reference", reference);
         XmlHelper.writeString(el, "mpn", mpn);
-        XmlHelper.writeString(el, "physical_quantity", physicalQuantity);
-        XmlHelper.writeString(el, "sign", sign);
-        XmlHelper.writeString(el, "last_wa", lastWa);
-        XmlHelper.writeString(el, "current_wa", currentWa);
-        XmlHelper.writeString(el, "price_te", priceTe);
+        XmlHelper.writeString(el, "physical_quantity", physicalQuantity == null || physicalQuantity.isEmpty() ? null : physicalQuantity);
+        XmlHelper.writeString(el, "sign", sign == null || sign.isEmpty() ? null : sign);
+        XmlHelper.writeString(el, "last_wa", lastWa == null || lastWa.isEmpty() ? null : lastWa);
+        XmlHelper.writeString(el, "current_wa", currentWa == null || currentWa.isEmpty() ? null : currentWa);
+        XmlHelper.writeString(el, "price_te", priceTe == null || priceTe.isEmpty() ? null : priceTe);
         XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         unmappedFields.appendTo(el);
         return el;

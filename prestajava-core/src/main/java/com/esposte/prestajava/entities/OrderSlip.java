@@ -63,17 +63,17 @@ public class OrderSlip implements PSEntity {
         XmlHelper.writeInt(el, "id_customer", idCustomer);
         XmlHelper.writeInt(el, "id_order", idOrder);
         XmlHelper.writeDecimal(el, "conversion_rate", conversionRate);
-        XmlHelper.writeString(el, "total_products_tax_excl", totalProductsTaxExcl);
-        XmlHelper.writeString(el, "total_products_tax_incl", totalProductsTaxIncl);
+        XmlHelper.writeString(el, "total_products_tax_excl", totalProductsTaxExcl == null || totalProductsTaxExcl.isEmpty() ? null : totalProductsTaxExcl);
+        XmlHelper.writeString(el, "total_products_tax_incl", totalProductsTaxIncl == null || totalProductsTaxIncl.isEmpty() ? null : totalProductsTaxIncl);
         XmlHelper.writeDecimal(el, "total_shipping_tax_excl", totalShippingTaxExcl);
         XmlHelper.writeDecimal(el, "total_shipping_tax_incl", totalShippingTaxIncl);
-        XmlHelper.writeString(el, "amount", amount);
+        XmlHelper.writeString(el, "amount", amount == null || amount.isEmpty() ? null : amount);
         XmlHelper.writeString(el, "shipping_cost", shippingCost);
-        XmlHelper.writeString(el, "shipping_cost_amount", shippingCostAmount);
+        XmlHelper.writeString(el, "shipping_cost_amount", shippingCostAmount == null || shippingCostAmount.isEmpty() ? null : shippingCostAmount);
         XmlHelper.writeString(el, "partial", partial);
         XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
-        XmlHelper.writeString(el, "order_slip_type", orderSlipType);
+        XmlHelper.writeString(el, "order_slip_type", orderSlipType == null || orderSlipType.isEmpty() ? null : orderSlipType);
         unmappedFields.appendTo(el);
         return el;
     }

@@ -80,10 +80,10 @@ public class Cart implements PSEntity {
         XmlHelper.writeBoolean(el, "recyclable", recyclable);
         XmlHelper.writeBoolean(el, "gift", gift);
         XmlHelper.writeString(el, "gift_message", giftMessage);
-        XmlHelper.writeString(el, "mobile_theme", mobileTheme);
+        XmlHelper.writeString(el, "mobile_theme", mobileTheme == null || mobileTheme.isEmpty() ? null : mobileTheme);
         XmlHelper.writeString(el, "delivery_option", deliveryOption);
         XmlHelper.writeString(el, "secure_key", secureKey);
-        XmlHelper.writeString(el, "allow_seperated_package", allowSeperatedPackage);
+        XmlHelper.writeString(el, "allow_seperated_package", allowSeperatedPackage == null || allowSeperatedPackage.isEmpty() ? null : allowSeperatedPackage);
         XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         unmappedFields.appendTo(el);

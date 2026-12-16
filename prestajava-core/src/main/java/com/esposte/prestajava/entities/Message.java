@@ -51,7 +51,7 @@ public class Message implements PSEntity {
         XmlHelper.writeInt(el, "id_customer", idCustomer);
         XmlHelper.writeInt(el, "id_employee", idEmployee);
         XmlHelper.writeString(el, "message", message);
-        XmlHelper.writeString(el, "private", psPrivate);
+        XmlHelper.writeString(el, "private", psPrivate == null || psPrivate.isEmpty() ? null : psPrivate);
         XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         unmappedFields.appendTo(el);
         return el;

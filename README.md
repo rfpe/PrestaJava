@@ -11,15 +11,16 @@
 
 A type-safe, zero-dependency Java client library for the PrestaShop WebService REST API.
 
-> **Compatibility:** validated against **PrestaShop 8.x** (8.0.5 and 8.2.9, the latest 8.x release).
+> **Compatibility:** the entities are generated from **PrestaShop 8.2.9**, the latest release of the most used line, and are regenerated when a new one comes out.
 >
 > | PrestaShop | Status |
 > |---|---|
-> | **8.0.5, 8.2.9** | ✅ Supported: live tests pass; entities match the schema (8.2.9 has 3 fields not yet mapped, which `update()` preserves) |
-> | 9.2.1 | ⚠️ Not yet supported: live tests pass, but some entities differ from the 9.x schema (resources added/removed, fields, length limits) |
-> | 1.7.8.11 | ⚠️ Not yet supported: live tests pass, but codegen fails on 15 resources (PrestaShop returns HTTP 500 for their schema) |
+> | **8.2.9** | ✅ Baseline: entities match the schema exactly; live tests pass |
+> | 8.0.5 | ✅ Supported: live tests pass; 3 newer fields are ignored by PrestaShop |
+> | 9.2.1 | ⚠️ Works with differences: live tests pass; fields added in 9 are not typed (`update()` preserves them), `order_returns` is not mapped, 6 supply-order/warehouse resources no longer exist |
+> | 1.7.8.11 | ⚠️ Works: live tests pass; codegen against a 1.7 shop fails on 15 resources (a PrestaShop bug) |
 >
-> Details: [docs/compatibility.md](docs/compatibility.md).
+> Details and how the baseline is updated: [docs/compatibility.md](docs/compatibility.md).
 
 ---
 
@@ -286,7 +287,7 @@ Re-run codegen whenever the PrestaShop schema changes (e.g. after adding a custo
 
 ## Local Development Environment
 
-`dev/shop.sh` starts a self-contained PrestaShop 8.0.5 + MySQL 5.7 stack with Docker Compose, then enables the WebService API and creates an API key with full permissions, with no back-office steps needed.
+`dev/shop.sh` starts a self-contained PrestaShop 8.2.9 (the entity baseline) + MySQL 5.7 stack with Docker Compose, then enables the WebService API and creates an API key with full permissions, with no back-office steps needed.
 
 ```bash
 dev/shop.sh up       # first run installs the shop (~2-4 minutes)
@@ -297,15 +298,16 @@ dev/shop.sh down     # stop and delete everything, including the database
 Other PrestaShop versions, or several shops side by side, are selected with environment variables (each version gets its own Docker Compose project):
 
 ```bash
-PS_VERSION=8.2.9 SHOP_PORT=8082 MYSQL_PORT=3382 dev/shop.sh up
+PS_VERSION=9.2.1 SHOP_PORT=8090 MYSQL_PORT=3390 dev/shop.sh up
 ```
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PS_VERSION` | `8.0.5` | `prestashop/prestashop` image tag |
+| `PS_VERSION` | `8.2.9` | `prestashop/prestashop` image tag (tested: 8.2.9, 8.0.5, 9.2.1, 1.7.8.11) |
 | `MYSQL_VERSION` | `5.7` | `mysql` image tag |
 | `SHOP_PORT` | `8080` | Shop port on 127.0.0.1 |
 | `MYSQL_PORT` | `3307` | MySQL port on 127.0.0.1 |
+| `ADMIN_FOLDER` | `adminABACATE` (`admin-dev` on 9.x) | Back-office folder; PrestaShop 9's installer only accepts `admin-dev` |
 
 Pass the same variables to `status` and `down`.
 
@@ -314,7 +316,7 @@ Pass the same variables to `status` and `down`.
 | What | Value |
 |---|---|
 | Shop front | http://localhost:8080 |
-| Admin panel | http://localhost:8080/adminABACATE |
+| Admin panel | http://localhost:8080/adminABACATE (`/admin-dev` on 9.x) |
 | Admin e-mail | `demo@prestashop.com` |
 | Admin password | `prestashop_demo` |
 | WebService API key | `WWRRRXXRJSDLSTZ3751CLC4SNABIWRU4` (override with `PRESTASHOP_API_KEY`) |
@@ -337,7 +339,7 @@ The tests create and delete their own manufacturers. On demo data they only perf
 
 ## Known API Behaviours
 
-These are quirks of the PrestaShop WebService API (observed on 8.0.5; the bracket behaviour also on 8.2.9, 9.2.1 and 1.7.8.11) that affect this client:
+These are quirks of the PrestaShop WebService API (observed on 8.0.5 and 8.2.9; the bracket behaviour also on 9.2.1 and 1.7.8.11) that affect this client:
 
 - **`%` wildcard in filters** — PrestaShop sanitizes `%` from filter values before the SQL query, so `filter[reference]=[demo%]` returns no results. Use exact values or integer field filters instead.
 - **Brackets in filter values** — `filter[name]=[A[x]B]` is not an error: PrestaShop ignores the filter and returns every record. `FilterQuery` rejects such values.
@@ -346,6 +348,7 @@ These are quirks of the PrestaShop WebService API (observed on 8.0.5; the bracke
 - **Multilingual field filters** — To filter on a translatable field use the per-language syntax `filter[name][LANG_ID]=[value]` (`.where("name", langId, value)`). Plain `filter[name]=[value]` is not supported.
 - **`PUT` resets omitted fields** — Sending only some fields resets the others. Always `get()` before `update()` (see [How `update()` treats your data](#how-update-treats-your-data)).
 - **Product `position_in_category`** — Sending it in a product `PUT`, even unchanged, makes PrestaShop 8.x answer HTTP 500 (a PHP warning in `Product::setWsPositionInCategory`). `Product` reads it but never sends it.
+- **Product `new`** — A computed flag: 8.x ignores it on write and 9.x rejects it (HTTP 400). `Product` reads it but never sends it.
 - **Customer `secure_key`** — Every customer `PUT` clears `secure_key` and refreshes `last_passwd_gen` on the server, even with plain requests that do not use this library. `secure_key` is read-only, so it cannot be sent back. A `PATCH` keeps it.
 
 ---

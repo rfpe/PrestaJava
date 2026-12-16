@@ -47,7 +47,7 @@ public class Group implements PSEntity {
         XmlHelper.writeInt(el, "id", id);
         XmlHelper.writeDecimal(el, "reduction", reduction);
         XmlHelper.writeString(el, "price_display_method", priceDisplayMethod);
-        XmlHelper.writeString(el, "show_prices", showPrices);
+        XmlHelper.writeString(el, "show_prices", showPrices == null || showPrices.isEmpty() ? null : showPrices);
         XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         XmlHelper.writeMultiLang(el, "name", name);

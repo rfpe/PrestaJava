@@ -149,7 +149,7 @@ public class Order implements PSEntity {
         XmlHelper.writeBoolean(el, "recyclable", recyclable);
         XmlHelper.writeBoolean(el, "gift", gift);
         XmlHelper.writeString(el, "gift_message", giftMessage);
-        XmlHelper.writeString(el, "mobile_theme", mobileTheme);
+        XmlHelper.writeString(el, "mobile_theme", mobileTheme == null || mobileTheme.isEmpty() ? null : mobileTheme);
         XmlHelper.writeDecimal(el, "total_discounts", totalDiscounts);
         XmlHelper.writeDecimal(el, "total_discounts_tax_incl", totalDiscountsTaxIncl);
         XmlHelper.writeDecimal(el, "total_discounts_tax_excl", totalDiscountsTaxExcl);
@@ -166,8 +166,8 @@ public class Order implements PSEntity {
         XmlHelper.writeDecimal(el, "total_wrapping", totalWrapping);
         XmlHelper.writeDecimal(el, "total_wrapping_tax_incl", totalWrappingTaxIncl);
         XmlHelper.writeDecimal(el, "total_wrapping_tax_excl", totalWrappingTaxExcl);
-        XmlHelper.writeString(el, "round_mode", roundMode);
-        XmlHelper.writeString(el, "round_type", roundType);
+        XmlHelper.writeString(el, "round_mode", roundMode == null || roundMode.isEmpty() ? null : roundMode);
+        XmlHelper.writeString(el, "round_type", roundType == null || roundType.isEmpty() ? null : roundType);
         XmlHelper.writeDecimal(el, "conversion_rate", conversionRate);
         XmlHelper.writeString(el, "reference", reference);
         unmappedFields.appendTo(el);

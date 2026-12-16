@@ -52,9 +52,9 @@ public class OrderCartRule implements PSEntity {
         XmlHelper.writeInt(el, "id_cart_rule", idCartRule);
         XmlHelper.writeInt(el, "id_order_invoice", idOrderInvoice);
         XmlHelper.writeString(el, "name", name);
-        XmlHelper.writeString(el, "value", value);
-        XmlHelper.writeString(el, "value_tax_excl", valueTaxExcl);
-        XmlHelper.writeString(el, "free_shipping", freeShipping);
+        XmlHelper.writeString(el, "value", value == null || value.isEmpty() ? null : value);
+        XmlHelper.writeString(el, "value_tax_excl", valueTaxExcl == null || valueTaxExcl.isEmpty() ? null : valueTaxExcl);
+        XmlHelper.writeString(el, "free_shipping", freeShipping == null || freeShipping.isEmpty() ? null : freeShipping);
         XmlHelper.writeBoolean(el, "deleted", deleted);
         unmappedFields.appendTo(el);
         return el;

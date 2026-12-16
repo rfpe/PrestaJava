@@ -37,7 +37,7 @@ public class ProductFeature implements PSEntity {
     public Element toXml(Document doc) {
         Element el = doc.createElement("product_feature");
         XmlHelper.writeInt(el, "id", id);
-        XmlHelper.writeString(el, "position", position);
+        XmlHelper.writeString(el, "position", position == null || position.isEmpty() ? null : position);
         XmlHelper.writeMultiLang(el, "name", name);
         unmappedFields.appendTo(el);
         return el;

@@ -24,6 +24,7 @@ public class OrderPayment implements PSEntity {
     private String cardExpiration;
     private String cardHolder;
     private java.time.LocalDateTime dateAdd;
+    private Integer idEmployee;
 
     private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
             "id",
@@ -37,7 +38,8 @@ public class OrderPayment implements PSEntity {
             "card_brand",
             "card_expiration",
             "card_holder",
-            "date_add");
+            "date_add",
+            "id_employee");
 
     private UnmappedFields unmappedFields = UnmappedFields.empty();
 
@@ -56,7 +58,7 @@ public class OrderPayment implements PSEntity {
         XmlHelper.writeInt(el, "id", id);
         XmlHelper.writeString(el, "order_reference", orderReference);
         XmlHelper.writeInt(el, "id_currency", idCurrency);
-        XmlHelper.writeString(el, "amount", amount);
+        XmlHelper.writeString(el, "amount", amount == null || amount.isEmpty() ? null : amount);
         XmlHelper.writeString(el, "payment_method", paymentMethod);
         XmlHelper.writeDecimal(el, "conversion_rate", conversionRate);
         XmlHelper.writeString(el, "transaction_id", transactionId);
@@ -65,6 +67,7 @@ public class OrderPayment implements PSEntity {
         XmlHelper.writeString(el, "card_expiration", cardExpiration);
         XmlHelper.writeString(el, "card_holder", cardHolder);
         XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
+        XmlHelper.writeInt(el, "id_employee", idEmployee);
         unmappedFields.appendTo(el);
         return el;
     }
@@ -83,6 +86,7 @@ public class OrderPayment implements PSEntity {
         this.cardExpiration = XmlHelper.readString(el, "card_expiration");
         this.cardHolder = XmlHelper.readString(el, "card_holder");
         { String _v = XmlHelper.readString(el, "date_add"); this.dateAdd = (_v != null && !_v.isEmpty() && !_v.startsWith("0000")) ? java.time.LocalDateTime.parse(_v.replace(" ", "T")) : null; }
+        this.idEmployee = XmlHelper.readInt(el, "id_employee");
         this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
@@ -144,5 +148,9 @@ public class OrderPayment implements PSEntity {
     public java.time.LocalDateTime getDateAdd() { return dateAdd; }
 
     public void setDateAdd(java.time.LocalDateTime dateAdd) { this.dateAdd = dateAdd; }
+
+    public Integer getIdEmployee() { return idEmployee; }
+
+    public void setIdEmployee(Integer idEmployee) { this.idEmployee = idEmployee; }
 
 }

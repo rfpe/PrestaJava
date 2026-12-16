@@ -52,9 +52,9 @@ public class StockAvailable implements PSEntity {
         XmlHelper.writeInt(el, "id_product_attribute", idProductAttribute);
         XmlHelper.writeInt(el, "id_shop", idShop);
         XmlHelper.writeInt(el, "id_shop_group", idShopGroup);
-        XmlHelper.writeString(el, "quantity", quantity);
-        XmlHelper.writeString(el, "depends_on_stock", dependsOnStock);
-        XmlHelper.writeString(el, "out_of_stock", outOfStock);
+        XmlHelper.writeString(el, "quantity", quantity == null || quantity.isEmpty() ? null : quantity);
+        XmlHelper.writeString(el, "depends_on_stock", dependsOnStock == null || dependsOnStock.isEmpty() ? null : dependsOnStock);
+        XmlHelper.writeString(el, "out_of_stock", outOfStock == null || outOfStock.isEmpty() ? null : outOfStock);
         XmlHelper.writeString(el, "location", location);
         unmappedFields.appendTo(el);
         return el;

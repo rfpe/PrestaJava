@@ -46,10 +46,10 @@ public class ProductCustomizationField implements PSEntity {
         Element el = doc.createElement("product_customization_field");
         XmlHelper.writeInt(el, "id", id);
         XmlHelper.writeInt(el, "id_product", idProduct);
-        XmlHelper.writeString(el, "type", type);
-        XmlHelper.writeString(el, "required", required);
-        XmlHelper.writeString(el, "is_module", isModule);
-        XmlHelper.writeString(el, "is_deleted", isDeleted);
+        XmlHelper.writeString(el, "type", type == null || type.isEmpty() ? null : type);
+        XmlHelper.writeString(el, "required", required == null || required.isEmpty() ? null : required);
+        XmlHelper.writeString(el, "is_module", isModule == null || isModule.isEmpty() ? null : isModule);
+        XmlHelper.writeString(el, "is_deleted", isDeleted == null || isDeleted.isEmpty() ? null : isDeleted);
         XmlHelper.writeMultiLang(el, "name", name);
         unmappedFields.appendTo(el);
         return el;

@@ -114,12 +114,12 @@ public class Customer implements PSEntity {
         XmlHelper.writeString(el, "siret", siret);
         XmlHelper.writeString(el, "ape", ape);
         XmlHelper.writeDecimal(el, "outstanding_allow_amount", outstandingAllowAmount);
-        XmlHelper.writeString(el, "show_public_prices", showPublicPrices);
+        XmlHelper.writeString(el, "show_public_prices", showPublicPrices == null || showPublicPrices.isEmpty() ? null : showPublicPrices);
         XmlHelper.writeInt(el, "id_risk", idRisk);
-        XmlHelper.writeString(el, "max_payment_days", maxPaymentDays);
+        XmlHelper.writeString(el, "max_payment_days", maxPaymentDays == null || maxPaymentDays.isEmpty() ? null : maxPaymentDays);
         XmlHelper.writeBoolean(el, "active", active);
         XmlHelper.writeString(el, "note", note);
-        XmlHelper.writeString(el, "is_guest", isGuest);
+        XmlHelper.writeString(el, "is_guest", isGuest == null || isGuest.isEmpty() ? null : isGuest);
         XmlHelper.writeInt(el, "id_shop", idShop);
         XmlHelper.writeInt(el, "id_shop_group", idShopGroup);
         XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);

@@ -53,7 +53,7 @@ public class Language implements PSEntity {
         XmlHelper.writeString(el, "locale", locale);
         XmlHelper.writeString(el, "language_code", languageCode);
         XmlHelper.writeBoolean(el, "active", active);
-        XmlHelper.writeString(el, "is_rtl", isRtl);
+        XmlHelper.writeString(el, "is_rtl", isRtl == null || isRtl.isEmpty() ? null : isRtl);
         XmlHelper.writeString(el, "date_format_lite", dateFormatLite);
         XmlHelper.writeString(el, "date_format_full", dateFormatFull);
         unmappedFields.appendTo(el);

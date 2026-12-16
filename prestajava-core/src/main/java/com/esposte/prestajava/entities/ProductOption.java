@@ -43,9 +43,9 @@ public class ProductOption implements PSEntity {
     public Element toXml(Document doc) {
         Element el = doc.createElement("product_option");
         XmlHelper.writeInt(el, "id", id);
-        XmlHelper.writeString(el, "is_color_group", isColorGroup);
+        XmlHelper.writeString(el, "is_color_group", isColorGroup == null || isColorGroup.isEmpty() ? null : isColorGroup);
         XmlHelper.writeString(el, "group_type", groupType);
-        XmlHelper.writeString(el, "position", position);
+        XmlHelper.writeString(el, "position", position == null || position.isEmpty() ? null : position);
         XmlHelper.writeMultiLang(el, "name", name);
         XmlHelper.writeMultiLang(el, "public_name", publicName);
         unmappedFields.appendTo(el);

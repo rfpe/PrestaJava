@@ -16,7 +16,7 @@ services:
       retries: 30
 
   prestashop:
-    image: prestashop/prestashop:${PS_VERSION:-8.0.5}
+    image: prestashop/prestashop:${PS_VERSION:-8.2.9}
     depends_on:
       mysql:
         condition: service_healthy
@@ -28,7 +28,7 @@ services:
       PS_ERASE_DB: 1      # drop any previous database...
       PS_INSTALL_DB: 1    # ...and create it again before installing
       PS_DOMAIN: localhost:${SHOP_PORT:-8080}
-      PS_FOLDER_ADMIN: adminABACATE
+      PS_FOLDER_ADMIN: ${ADMIN_FOLDER:-adminABACATE}
       PS_LANGUAGE: en
       PS_COUNTRY: us
     ports:

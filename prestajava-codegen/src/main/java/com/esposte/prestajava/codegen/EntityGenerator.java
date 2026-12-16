@@ -22,9 +22,19 @@ public class EntityGenerator {
      * Writable fields that toXml() must never send back. They are still read.
      * products.position_in_category: sending it (even unchanged) makes PrestaShop 8.x answer
      * HTTP 500 (PHP warning in Product::setWsPositionInCategory), so update() would always fail.
+     * products.new: computed by PrestaShop; 8.x ignores it on write and 9.x rejects it (400).
      */
     static final Map<String, Set<String>> NEVER_WRITE = Map.of(
-            "products", Set.of("position_in_category"));
+            "products", Set.of("position_in_category", "new"));
+
+    /**
+     * Schema formats of numeric fields. The generator types fields by name, so some of these are
+     * String fields; an empty value for them is not sent, because PrestaShop stores an empty
+     * element as 0 (e.g. an unset low_stock_threshold would become 0 on every update()).
+     */
+    static final Set<String> NUMERIC_FORMATS = Set.of(
+            "isInt", "isUnsignedInt", "isPositiveInt", "isUnsignedId", "isNullOrUnsignedId",
+            "isFloat", "isUnsignedFloat", "isPrice", "isNegativePrice", "isBool");
 
     /**
      * Generates the full Java source for one entity class.
@@ -168,7 +178,12 @@ public class EntityGenerator {
                   .append(".format(java.time.format.DateTimeFormatter.ofPattern(\"yyyy-MM-dd HH:mm:ss\")) : null);\n");
                 break;
             default:
-                sb.append("        XmlHelper.writeString(el, \"").append(xmlName).append("\", ").append(javaName).append(");\n");
+                if (f.getFormat() != null && NUMERIC_FORMATS.contains(f.getFormat())) {
+                    sb.append("        XmlHelper.writeString(el, \"").append(xmlName).append("\", ").append(javaName)
+                      .append(" == null || ").append(javaName).append(".isEmpty() ? null : ").append(javaName).append(");\n");
+                } else {
+                    sb.append("        XmlHelper.writeString(el, \"").append(xmlName).append("\", ").append(javaName).append(");\n");
+                }
                 break;
         }
     }

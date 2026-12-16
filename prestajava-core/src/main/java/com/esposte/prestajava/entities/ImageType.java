@@ -51,11 +51,11 @@ public class ImageType implements PSEntity {
         XmlHelper.writeString(el, "name", name);
         XmlHelper.writeDecimal(el, "width", width);
         XmlHelper.writeDecimal(el, "height", height);
-        XmlHelper.writeString(el, "categories", categories);
-        XmlHelper.writeString(el, "products", products);
-        XmlHelper.writeString(el, "manufacturers", manufacturers);
-        XmlHelper.writeString(el, "suppliers", suppliers);
-        XmlHelper.writeString(el, "stores", stores);
+        XmlHelper.writeString(el, "categories", categories == null || categories.isEmpty() ? null : categories);
+        XmlHelper.writeString(el, "products", products == null || products.isEmpty() ? null : products);
+        XmlHelper.writeString(el, "manufacturers", manufacturers == null || manufacturers.isEmpty() ? null : manufacturers);
+        XmlHelper.writeString(el, "suppliers", suppliers == null || suppliers.isEmpty() ? null : suppliers);
+        XmlHelper.writeString(el, "stores", stores == null || stores.isEmpty() ? null : stores);
         unmappedFields.appendTo(el);
         return el;
     }

@@ -42,7 +42,7 @@ public class Contact implements PSEntity {
         Element el = doc.createElement("contact");
         XmlHelper.writeInt(el, "id", id);
         XmlHelper.writeString(el, "email", email);
-        XmlHelper.writeString(el, "customer_service", customerService);
+        XmlHelper.writeString(el, "customer_service", customerService == null || customerService.isEmpty() ? null : customerService);
         XmlHelper.writeMultiLang(el, "name", name);
         XmlHelper.writeMultiLang(el, "description", description);
         unmappedFields.appendTo(el);

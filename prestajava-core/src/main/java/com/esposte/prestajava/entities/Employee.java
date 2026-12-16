@@ -92,19 +92,19 @@ public class Employee implements PSEntity {
         XmlHelper.writeBoolean(el, "active", active);
         XmlHelper.writeInt(el, "id_profile", idProfile);
         XmlHelper.writeString(el, "bo_color", boColor);
-        XmlHelper.writeString(el, "default_tab", defaultTab);
+        XmlHelper.writeString(el, "default_tab", defaultTab == null || defaultTab.isEmpty() ? null : defaultTab);
         XmlHelper.writeString(el, "bo_theme", boTheme);
         XmlHelper.writeString(el, "bo_css", boCss);
-        XmlHelper.writeString(el, "bo_width", boWidth);
-        XmlHelper.writeString(el, "bo_menu", boMenu);
-        XmlHelper.writeString(el, "stats_compare_option", statsCompareOption);
+        XmlHelper.writeString(el, "bo_width", boWidth == null || boWidth.isEmpty() ? null : boWidth);
+        XmlHelper.writeString(el, "bo_menu", boMenu == null || boMenu.isEmpty() ? null : boMenu);
+        XmlHelper.writeString(el, "stats_compare_option", statsCompareOption == null || statsCompareOption.isEmpty() ? null : statsCompareOption);
         XmlHelper.writeString(el, "preselect_date_range", preselectDateRange);
         XmlHelper.writeInt(el, "id_last_order", idLastOrder);
         XmlHelper.writeInt(el, "id_last_customer_message", idLastCustomerMessage);
         XmlHelper.writeInt(el, "id_last_customer", idLastCustomer);
         XmlHelper.writeString(el, "reset_password_token", resetPasswordToken);
         XmlHelper.writeString(el, "reset_password_validity", resetPasswordValidity);
-        XmlHelper.writeString(el, "has_enabled_gravatar", hasEnabledGravatar);
+        XmlHelper.writeString(el, "has_enabled_gravatar", hasEnabledGravatar == null || hasEnabledGravatar.isEmpty() ? null : hasEnabledGravatar);
         unmappedFields.appendTo(el);
         return el;
     }

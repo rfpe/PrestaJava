@@ -49,7 +49,7 @@ public class ProductSupplier implements PSEntity {
         XmlHelper.writeInt(el, "id_supplier", idSupplier);
         XmlHelper.writeInt(el, "id_currency", idCurrency);
         XmlHelper.writeString(el, "product_supplier_reference", productSupplierReference);
-        XmlHelper.writeString(el, "product_supplier_price_te", productSupplierPriceTe);
+        XmlHelper.writeString(el, "product_supplier_price_te", productSupplierPriceTe == null || productSupplierPriceTe.isEmpty() ? null : productSupplierPriceTe);
         unmappedFields.appendTo(el);
         return el;
     }

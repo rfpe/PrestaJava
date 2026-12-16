@@ -41,7 +41,7 @@ public class Taxe implements PSEntity {
     public Element toXml(Document doc) {
         Element el = doc.createElement("taxe");
         XmlHelper.writeInt(el, "id", id);
-        XmlHelper.writeString(el, "rate", rate);
+        XmlHelper.writeString(el, "rate", rate == null || rate.isEmpty() ? null : rate);
         XmlHelper.writeBoolean(el, "active", active);
         XmlHelper.writeBoolean(el, "deleted", deleted);
         XmlHelper.writeMultiLang(el, "name", name);
