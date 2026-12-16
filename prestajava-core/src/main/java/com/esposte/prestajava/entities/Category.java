@@ -2,6 +2,7 @@ package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.MultiLangField;
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -30,6 +31,27 @@ public class Category implements PSEntity {
     private MultiLangField metaDescription;
     private MultiLangField metaKeywords;
 
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_parent",
+            "level_depth",
+            "nb_products_recursive",
+            "active",
+            "id_shop_default",
+            "is_root_category",
+            "position",
+            "date_add",
+            "date_upd",
+            "name",
+            "link_rewrite",
+            "description",
+            "additional_description",
+            "meta_title",
+            "meta_description",
+            "meta_keywords");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
+
     @Override
     public String resourceName() { return "categories"; }
 
@@ -57,6 +79,7 @@ public class Category implements PSEntity {
         XmlHelper.writeMultiLang(el, "meta_title", metaTitle);
         XmlHelper.writeMultiLang(el, "meta_description", metaDescription);
         XmlHelper.writeMultiLang(el, "meta_keywords", metaKeywords);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -79,11 +102,18 @@ public class Category implements PSEntity {
         this.metaTitle = XmlHelper.readMultiLang(el, "meta_title");
         this.metaDescription = XmlHelper.readMultiLang(el, "meta_description");
         this.metaKeywords = XmlHelper.readMultiLang(el, "meta_keywords");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (active == null) throw new IllegalStateException("'active' is required");

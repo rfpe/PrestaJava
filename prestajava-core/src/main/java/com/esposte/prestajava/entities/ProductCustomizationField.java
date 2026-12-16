@@ -2,6 +2,7 @@ package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.MultiLangField;
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -19,6 +20,17 @@ public class ProductCustomizationField implements PSEntity {
     private String isModule;
     private String isDeleted;
     private MultiLangField name;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_product",
+            "type",
+            "required",
+            "is_module",
+            "is_deleted",
+            "name");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "product_customization_fields"; }
@@ -39,6 +51,7 @@ public class ProductCustomizationField implements PSEntity {
         XmlHelper.writeString(el, "is_module", isModule);
         XmlHelper.writeString(el, "is_deleted", isDeleted);
         XmlHelper.writeMultiLang(el, "name", name);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -51,11 +64,18 @@ public class ProductCustomizationField implements PSEntity {
         this.isModule = XmlHelper.readString(el, "is_module");
         this.isDeleted = XmlHelper.readString(el, "is_deleted");
         this.name = XmlHelper.readMultiLang(el, "name");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idProduct == null) throw new IllegalStateException("'id_product' is required");

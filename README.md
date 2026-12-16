@@ -15,7 +15,7 @@ A type-safe, zero-dependency Java client library for the PrestaShop WebService R
 >
 > | PrestaShop | Status |
 > |---|---|
-> | **8.0.5, 8.2.9** | ✅ Supported: live tests pass; entities match the schema (8.2.9 adds 3 unmapped fields) |
+> | **8.0.5, 8.2.9** | ✅ Supported: live tests pass; entities match the schema (8.2.9 has 3 fields not yet mapped, which `update()` preserves) |
 > | 9.2.1 | ⚠️ Not yet supported: live tests pass, but some entities differ from the 9.x schema (resources added/removed, fields, length limits) |
 > | 1.7.8.11 | ⚠️ Not yet supported: live tests pass, but codegen fails on 15 resources (PrestaShop returns HTTP 500 for their schema) |
 >
@@ -105,6 +105,15 @@ client.resource(Manufacturer.class).delete(created.getId());
 // List all IDs for a resource type
 List<Integer> ids = client.resource(Product.class).list();
 ```
+
+### How `update()` treats your data
+
+PrestaShop's `PUT` replaces the whole resource: any field missing from the request is reset to its default. To make `get()` followed by `update()` safe:
+
+- **Fields the entity class does not map** (for example fields added by a newer PrestaShop version) are kept from the last response and sent back unchanged. `entity.getUnmappedFields()` shows which ones.
+- **`null` values are not sent**, so PrestaShop keeps its default (an unset value stays unset instead of becoming `""` or `0`). To clear a text field, set it to `""`.
+- **Associations** (e.g. a product's categories) are not sent; PrestaShop keeps them.
+- `validate()` only checks required fields; length limits vary between PrestaShop versions and are left to PrestaShop.
 
 See [`prestajava-core/src/main/java/com/esposte/prestajava/sample/UsageExamples.java`](prestajava-core/src/main/java/com/esposte/prestajava/sample/UsageExamples.java) for a full runnable example covering products, manufacturers, orders, stock, and categories. It reads the shop URL and key from the `PRESTASHOP_URL` and `PRESTASHOP_API_KEY` environment variables.
 
@@ -335,6 +344,9 @@ These are quirks of the PrestaShop WebService API (observed on 8.0.5; the bracke
 - **Sort on `date_add` for orders** — `sort=[date_add_DESC]` returns HTTP 500 on the orders endpoint. Use `sort=[id_DESC]` as a workaround.
 - **`search` resource** — Returns HTTP 400 on the blank-schema endpoint. It is not a standard CRUD resource and cannot be used with this client.
 - **Multilingual field filters** — To filter on a translatable field use the per-language syntax `filter[name][LANG_ID]=[value]` (`.where("name", langId, value)`). Plain `filter[name]=[value]` is not supported.
+- **`PUT` resets omitted fields** — Sending only some fields resets the others. Always `get()` before `update()` (see [How `update()` treats your data](#how-update-treats-your-data)).
+- **Product `position_in_category`** — Sending it in a product `PUT`, even unchanged, makes PrestaShop 8.x answer HTTP 500 (a PHP warning in `Product::setWsPositionInCategory`). `Product` reads it but never sends it.
+- **Customer `secure_key`** — Every customer `PUT` clears `secure_key` and refreshes `last_passwd_gen` on the server, even with plain requests that do not use this library. `secure_key` is read-only, so it cannot be sent back. A `PATCH` keeps it.
 
 ---
 

@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -16,6 +17,15 @@ public class WarehouseProductLocation implements PSEntity {
     private Integer idProductAttribute;
     private Integer idWarehouse;
     private String location;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_product",
+            "id_product_attribute",
+            "id_warehouse",
+            "location");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "warehouse_product_locations"; }
@@ -34,6 +44,7 @@ public class WarehouseProductLocation implements PSEntity {
         XmlHelper.writeInt(el, "id_product_attribute", idProductAttribute);
         XmlHelper.writeInt(el, "id_warehouse", idWarehouse);
         XmlHelper.writeString(el, "location", location);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -44,17 +55,23 @@ public class WarehouseProductLocation implements PSEntity {
         this.idProductAttribute = XmlHelper.readInt(el, "id_product_attribute");
         this.idWarehouse = XmlHelper.readInt(el, "id_warehouse");
         this.location = XmlHelper.readString(el, "location");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idProduct == null) throw new IllegalStateException("'id_product' is required");
         if (idProductAttribute == null) throw new IllegalStateException("'id_product_attribute' is required");
         if (idWarehouse == null) throw new IllegalStateException("'id_warehouse' is required");
-        if (location != null && location.length() > 64) throw new IllegalStateException("'location' exceeds max length of 64");
     }
 
     public Integer getIdProduct() { return idProduct; }

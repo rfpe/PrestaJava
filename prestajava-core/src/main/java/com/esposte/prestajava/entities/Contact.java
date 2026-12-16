@@ -2,6 +2,7 @@ package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.MultiLangField;
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -17,6 +18,15 @@ public class Contact implements PSEntity {
     private String customerService;
     private MultiLangField name;
     private MultiLangField description;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "email",
+            "customer_service",
+            "name",
+            "description");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "contacts"; }
@@ -35,6 +45,7 @@ public class Contact implements PSEntity {
         XmlHelper.writeString(el, "customer_service", customerService);
         XmlHelper.writeMultiLang(el, "name", name);
         XmlHelper.writeMultiLang(el, "description", description);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -45,14 +56,20 @@ public class Contact implements PSEntity {
         this.customerService = XmlHelper.readString(el, "customer_service");
         this.name = XmlHelper.readMultiLang(el, "name");
         this.description = XmlHelper.readMultiLang(el, "description");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
-        if (email != null && email.length() > 255) throw new IllegalStateException("'email' exceeds max length of 255");
         if (name == null) throw new IllegalStateException("'name' is required");
     }
 

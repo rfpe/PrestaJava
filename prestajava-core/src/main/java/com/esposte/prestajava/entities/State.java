@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -17,6 +18,16 @@ public class State implements PSEntity {
     private String isoCode;
     private String name;
     private Boolean active;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_zone",
+            "id_country",
+            "iso_code",
+            "name",
+            "active");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "states"; }
@@ -36,6 +47,7 @@ public class State implements PSEntity {
         XmlHelper.writeString(el, "iso_code", isoCode);
         XmlHelper.writeString(el, "name", name);
         XmlHelper.writeBoolean(el, "active", active);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -47,19 +59,24 @@ public class State implements PSEntity {
         this.isoCode = XmlHelper.readString(el, "iso_code");
         this.name = XmlHelper.readString(el, "name");
         this.active = XmlHelper.readBoolean(el, "active");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idZone == null) throw new IllegalStateException("'id_zone' is required");
         if (idCountry == null) throw new IllegalStateException("'id_country' is required");
         if (isoCode == null) throw new IllegalStateException("'iso_code' is required");
-        if (isoCode != null && isoCode.length() > 7) throw new IllegalStateException("'iso_code' exceeds max length of 7");
         if (name == null) throw new IllegalStateException("'name' is required");
-        if (name != null && name.length() > 80) throw new IllegalStateException("'name' exceeds max length of 80");
     }
 
     public Integer getIdZone() { return idZone; }

@@ -2,6 +2,7 @@ package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.MultiLangField;
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -34,6 +35,32 @@ public class StockMovement implements PSEntity {
     private String currentWa;
     private String priceTe;
     private java.time.LocalDateTime dateAdd;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_product",
+            "id_product_attribute",
+            "id_warehouse",
+            "id_currency",
+            "management_type",
+            "id_employee",
+            "id_stock",
+            "id_stock_mvt_reason",
+            "id_order",
+            "id_supply_order",
+            "product_name",
+            "ean13",
+            "upc",
+            "reference",
+            "mpn",
+            "physical_quantity",
+            "sign",
+            "last_wa",
+            "current_wa",
+            "price_te",
+            "date_add");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "stock_movements"; }
@@ -69,6 +96,7 @@ public class StockMovement implements PSEntity {
         XmlHelper.writeString(el, "current_wa", currentWa);
         XmlHelper.writeString(el, "price_te", priceTe);
         XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -96,11 +124,18 @@ public class StockMovement implements PSEntity {
         this.currentWa = XmlHelper.readString(el, "current_wa");
         this.priceTe = XmlHelper.readString(el, "price_te");
         { String _v = XmlHelper.readString(el, "date_add"); this.dateAdd = (_v != null && !_v.isEmpty() && !_v.startsWith("0000")) ? java.time.LocalDateTime.parse(_v.replace(" ", "T")) : null; }
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idEmployee == null) throw new IllegalStateException("'id_employee' is required");

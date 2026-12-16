@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -23,6 +24,22 @@ public class OrderPayment implements PSEntity {
     private String cardExpiration;
     private String cardHolder;
     private java.time.LocalDateTime dateAdd;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "order_reference",
+            "id_currency",
+            "amount",
+            "payment_method",
+            "conversion_rate",
+            "transaction_id",
+            "card_number",
+            "card_brand",
+            "card_expiration",
+            "card_holder",
+            "date_add");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "order_payments"; }
@@ -48,6 +65,7 @@ public class OrderPayment implements PSEntity {
         XmlHelper.writeString(el, "card_expiration", cardExpiration);
         XmlHelper.writeString(el, "card_holder", cardHolder);
         XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -65,21 +83,22 @@ public class OrderPayment implements PSEntity {
         this.cardExpiration = XmlHelper.readString(el, "card_expiration");
         this.cardHolder = XmlHelper.readString(el, "card_holder");
         { String _v = XmlHelper.readString(el, "date_add"); this.dateAdd = (_v != null && !_v.isEmpty() && !_v.startsWith("0000")) ? java.time.LocalDateTime.parse(_v.replace(" ", "T")) : null; }
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
-        if (orderReference != null && orderReference.length() > 9) throw new IllegalStateException("'order_reference' exceeds max length of 9");
         if (idCurrency == null) throw new IllegalStateException("'id_currency' is required");
         if (amount == null) throw new IllegalStateException("'amount' is required");
-        if (transactionId != null && transactionId.length() > 254) throw new IllegalStateException("'transaction_id' exceeds max length of 254");
-        if (cardNumber != null && cardNumber.length() > 254) throw new IllegalStateException("'card_number' exceeds max length of 254");
-        if (cardBrand != null && cardBrand.length() > 254) throw new IllegalStateException("'card_brand' exceeds max length of 254");
-        if (cardExpiration != null && cardExpiration.length() > 254) throw new IllegalStateException("'card_expiration' exceeds max length of 254");
-        if (cardHolder != null && cardHolder.length() > 254) throw new IllegalStateException("'card_holder' exceeds max length of 254");
     }
 
     public String getOrderReference() { return orderReference; }

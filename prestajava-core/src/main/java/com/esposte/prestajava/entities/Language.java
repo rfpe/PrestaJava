@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -20,6 +21,19 @@ public class Language implements PSEntity {
     private String isRtl;
     private String dateFormatLite;
     private String dateFormatFull;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "name",
+            "iso_code",
+            "locale",
+            "language_code",
+            "active",
+            "is_rtl",
+            "date_format_lite",
+            "date_format_full");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "languages"; }
@@ -42,6 +56,7 @@ public class Language implements PSEntity {
         XmlHelper.writeString(el, "is_rtl", isRtl);
         XmlHelper.writeString(el, "date_format_lite", dateFormatLite);
         XmlHelper.writeString(el, "date_format_full", dateFormatFull);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -56,23 +71,24 @@ public class Language implements PSEntity {
         this.isRtl = XmlHelper.readString(el, "is_rtl");
         this.dateFormatLite = XmlHelper.readString(el, "date_format_lite");
         this.dateFormatFull = XmlHelper.readString(el, "date_format_full");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (name == null) throw new IllegalStateException("'name' is required");
-        if (name != null && name.length() > 32) throw new IllegalStateException("'name' exceeds max length of 32");
         if (isoCode == null) throw new IllegalStateException("'iso_code' is required");
-        if (isoCode != null && isoCode.length() > 2) throw new IllegalStateException("'iso_code' exceeds max length of 2");
-        if (locale != null && locale.length() > 5) throw new IllegalStateException("'locale' exceeds max length of 5");
-        if (languageCode != null && languageCode.length() > 5) throw new IllegalStateException("'language_code' exceeds max length of 5");
         if (dateFormatLite == null) throw new IllegalStateException("'date_format_lite' is required");
-        if (dateFormatLite != null && dateFormatLite.length() > 32) throw new IllegalStateException("'date_format_lite' exceeds max length of 32");
         if (dateFormatFull == null) throw new IllegalStateException("'date_format_full' is required");
-        if (dateFormatFull != null && dateFormatFull.length() > 32) throw new IllegalStateException("'date_format_full' exceeds max length of 32");
     }
 
     public String getName() { return name; }

@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -19,6 +20,18 @@ public class Delivery implements PSEntity {
     private Integer idShop;
     private Integer idShopGroup;
     private java.math.BigDecimal price;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_carrier",
+            "id_range_price",
+            "id_range_weight",
+            "id_zone",
+            "id_shop",
+            "id_shop_group",
+            "price");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "deliveries"; }
@@ -40,6 +53,7 @@ public class Delivery implements PSEntity {
         XmlHelper.writeInt(el, "id_shop", idShop);
         XmlHelper.writeInt(el, "id_shop_group", idShopGroup);
         XmlHelper.writeDecimal(el, "price", price);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -53,11 +67,18 @@ public class Delivery implements PSEntity {
         this.idShop = XmlHelper.readInt(el, "id_shop");
         this.idShopGroup = XmlHelper.readInt(el, "id_shop_group");
         this.price = XmlHelper.readDecimal(el, "price");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idCarrier == null) throw new IllegalStateException("'id_carrier' is required");

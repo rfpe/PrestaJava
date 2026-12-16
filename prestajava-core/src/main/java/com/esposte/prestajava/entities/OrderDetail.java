@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -58,6 +59,57 @@ public class OrderDetail implements PSEntity {
     private String originalWholesalePrice;
     private String totalRefundedTaxExcl;
     private String totalRefundedTaxIncl;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_order",
+            "product_id",
+            "product_attribute_id",
+            "product_quantity_reinjected",
+            "group_reduction",
+            "discount_quantity_applied",
+            "download_hash",
+            "download_deadline",
+            "id_order_invoice",
+            "id_warehouse",
+            "id_shop",
+            "id_customization",
+            "product_name",
+            "product_quantity",
+            "product_quantity_in_stock",
+            "product_quantity_return",
+            "product_quantity_refunded",
+            "product_price",
+            "reduction_percent",
+            "reduction_amount",
+            "reduction_amount_tax_incl",
+            "reduction_amount_tax_excl",
+            "product_quantity_discount",
+            "product_ean13",
+            "product_isbn",
+            "product_upc",
+            "product_mpn",
+            "product_reference",
+            "product_supplier_reference",
+            "product_weight",
+            "tax_computation_method",
+            "id_tax_rules_group",
+            "ecotax",
+            "ecotax_tax_rate",
+            "download_nb",
+            "unit_price_tax_incl",
+            "unit_price_tax_excl",
+            "total_price_tax_incl",
+            "total_price_tax_excl",
+            "total_shipping_price_tax_excl",
+            "total_shipping_price_tax_incl",
+            "purchase_supplier_price",
+            "original_product_price",
+            "original_wholesale_price",
+            "total_refunded_tax_excl",
+            "total_refunded_tax_incl");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "order_details"; }
@@ -118,6 +170,7 @@ public class OrderDetail implements PSEntity {
         XmlHelper.writeString(el, "original_wholesale_price", originalWholesalePrice);
         XmlHelper.writeString(el, "total_refunded_tax_excl", totalRefundedTaxExcl);
         XmlHelper.writeString(el, "total_refunded_tax_incl", totalRefundedTaxIncl);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -170,11 +223,18 @@ public class OrderDetail implements PSEntity {
         this.originalWholesalePrice = XmlHelper.readString(el, "original_wholesale_price");
         this.totalRefundedTaxExcl = XmlHelper.readString(el, "total_refunded_tax_excl");
         this.totalRefundedTaxIncl = XmlHelper.readString(el, "total_refunded_tax_incl");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idOrder == null) throw new IllegalStateException("'id_order' is required");

@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -20,6 +21,19 @@ public class Warehouse implements PSEntity {
     private String reference;
     private String name;
     private String managementType;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_address",
+            "id_employee",
+            "id_currency",
+            "valuation",
+            "deleted",
+            "reference",
+            "name",
+            "management_type");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "warehouses"; }
@@ -41,6 +55,7 @@ public class Warehouse implements PSEntity {
         XmlHelper.writeString(el, "reference", reference);
         XmlHelper.writeString(el, "name", name);
         XmlHelper.writeString(el, "management_type", managementType);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -55,20 +70,25 @@ public class Warehouse implements PSEntity {
         this.reference = XmlHelper.readString(el, "reference");
         this.name = XmlHelper.readString(el, "name");
         this.managementType = XmlHelper.readString(el, "management_type");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idAddress == null) throw new IllegalStateException("'id_address' is required");
         if (idEmployee == null) throw new IllegalStateException("'id_employee' is required");
         if (idCurrency == null) throw new IllegalStateException("'id_currency' is required");
         if (reference == null) throw new IllegalStateException("'reference' is required");
-        if (reference != null && reference.length() > 64) throw new IllegalStateException("'reference' exceeds max length of 64");
         if (name == null) throw new IllegalStateException("'name' is required");
-        if (name != null && name.length() > 45) throw new IllegalStateException("'name' exceeds max length of 45");
         if (managementType == null) throw new IllegalStateException("'management_type' is required");
     }
 

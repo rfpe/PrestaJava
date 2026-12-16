@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -35,6 +36,34 @@ public class SupplyOrderDetail implements PSEntity {
     private String priceTi;
     private String taxValueWithOrderDiscount;
     private String priceWithOrderDiscountTe;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_supply_order",
+            "id_product",
+            "id_product_attribute",
+            "reference",
+            "supplier_reference",
+            "name",
+            "ean13",
+            "isbn",
+            "upc",
+            "mpn",
+            "exchange_rate",
+            "unit_price_te",
+            "quantity_expected",
+            "quantity_received",
+            "price_te",
+            "discount_rate",
+            "discount_value_te",
+            "price_with_discount_te",
+            "tax_rate",
+            "tax_value",
+            "price_ti",
+            "tax_value_with_order_discount",
+            "price_with_order_discount_te");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "supply_order_details"; }
@@ -72,6 +101,7 @@ public class SupplyOrderDetail implements PSEntity {
         XmlHelper.writeString(el, "price_ti", priceTi);
         XmlHelper.writeString(el, "tax_value_with_order_discount", taxValueWithOrderDiscount);
         XmlHelper.writeString(el, "price_with_order_discount_te", priceWithOrderDiscountTe);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -101,11 +131,18 @@ public class SupplyOrderDetail implements PSEntity {
         this.priceTi = XmlHelper.readString(el, "price_ti");
         this.taxValueWithOrderDiscount = XmlHelper.readString(el, "tax_value_with_order_discount");
         this.priceWithOrderDiscountTe = XmlHelper.readString(el, "price_with_order_discount_te");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idSupplyOrder == null) throw new IllegalStateException("'id_supply_order' is required");

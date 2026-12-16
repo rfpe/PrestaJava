@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -16,6 +17,15 @@ public class OrderHistory implements PSEntity {
     private Integer idOrderState;
     private Integer idOrder;
     private java.time.LocalDateTime dateAdd;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_employee",
+            "id_order_state",
+            "id_order",
+            "date_add");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "order_histories"; }
@@ -34,6 +44,7 @@ public class OrderHistory implements PSEntity {
         XmlHelper.writeInt(el, "id_order_state", idOrderState);
         XmlHelper.writeInt(el, "id_order", idOrder);
         XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -44,11 +55,18 @@ public class OrderHistory implements PSEntity {
         this.idOrderState = XmlHelper.readInt(el, "id_order_state");
         this.idOrder = XmlHelper.readInt(el, "id_order");
         { String _v = XmlHelper.readString(el, "date_add"); this.dateAdd = (_v != null && !_v.isEmpty() && !_v.startsWith("0000")) ? java.time.LocalDateTime.parse(_v.replace(" ", "T")) : null; }
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idOrderState == null) throw new IllegalStateException("'id_order_state' is required");

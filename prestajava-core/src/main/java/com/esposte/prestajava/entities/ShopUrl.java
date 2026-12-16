@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -19,6 +20,18 @@ public class ShopUrl implements PSEntity {
     private String domainSsl;
     private String physicalUri;
     private String virtualUri;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_shop",
+            "active",
+            "main",
+            "domain",
+            "domain_ssl",
+            "physical_uri",
+            "virtual_uri");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "shop_urls"; }
@@ -40,6 +53,7 @@ public class ShopUrl implements PSEntity {
         XmlHelper.writeString(el, "domain_ssl", domainSsl);
         XmlHelper.writeString(el, "physical_uri", physicalUri);
         XmlHelper.writeString(el, "virtual_uri", virtualUri);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -53,19 +67,22 @@ public class ShopUrl implements PSEntity {
         this.domainSsl = XmlHelper.readString(el, "domain_ssl");
         this.physicalUri = XmlHelper.readString(el, "physical_uri");
         this.virtualUri = XmlHelper.readString(el, "virtual_uri");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idShop == null) throw new IllegalStateException("'id_shop' is required");
         if (domain == null) throw new IllegalStateException("'domain' is required");
-        if (domain != null && domain.length() > 255) throw new IllegalStateException("'domain' exceeds max length of 255");
-        if (domainSsl != null && domainSsl.length() > 255) throw new IllegalStateException("'domain_ssl' exceeds max length of 255");
-        if (physicalUri != null && physicalUri.length() > 64) throw new IllegalStateException("'physical_uri' exceeds max length of 64");
-        if (virtualUri != null && virtualUri.length() > 64) throw new IllegalStateException("'virtual_uri' exceeds max length of 64");
     }
 
     public Integer getIdShop() { return idShop; }

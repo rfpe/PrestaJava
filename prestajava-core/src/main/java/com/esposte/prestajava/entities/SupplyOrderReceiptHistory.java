@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -19,6 +20,18 @@ public class SupplyOrderReceiptHistory implements PSEntity {
     private String employeeLastname;
     private String quantity;
     private java.time.LocalDateTime dateAdd;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_supply_order_detail",
+            "id_employee",
+            "id_supply_order_state",
+            "employee_firstname",
+            "employee_lastname",
+            "quantity",
+            "date_add");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "supply_order_receipt_histories"; }
@@ -40,6 +53,7 @@ public class SupplyOrderReceiptHistory implements PSEntity {
         XmlHelper.writeString(el, "employee_lastname", employeeLastname);
         XmlHelper.writeString(el, "quantity", quantity);
         XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -53,11 +67,18 @@ public class SupplyOrderReceiptHistory implements PSEntity {
         this.employeeLastname = XmlHelper.readString(el, "employee_lastname");
         this.quantity = XmlHelper.readString(el, "quantity");
         { String _v = XmlHelper.readString(el, "date_add"); this.dateAdd = (_v != null && !_v.isEmpty() && !_v.startsWith("0000")) ? java.time.LocalDateTime.parse(_v.replace(" ", "T")) : null; }
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idSupplyOrderDetail == null) throw new IllegalStateException("'id_supply_order_detail' is required");

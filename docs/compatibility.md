@@ -11,6 +11,9 @@ For each version:
 1. **Live tests**: `LiveShopTest` (6 tests) against a fresh shop. They cover manufacturer CRUD, filters
    with special characters, an unchanged `get()` then `update()` of a manufacturer and of a customer
    (date round trip), a multilingual product filter and a 404. They do **not** exercise every resource.
+   9.2.1 and 1.7.8.11 were run with these 6 tests. 8.0.5 and 8.2.9 were later re-run with 11: the 5
+   added tests check that an unchanged `get()` + `update()` of a product, combination, category,
+   customer and address changes no field on the server.
 2. **Schema comparison**: `prestajava-codegen --all` against the shop, compared with the 68 shipped
    entities (generated from 8.0.5): resources and fields added, removed or retyped.
 3. **Behaviour probes** with curl: date format, and a filter value containing brackets.
@@ -19,8 +22,8 @@ For each version:
 
 | Version | Live tests | Shipped entities match the schema | Codegen | Local dev shop (`dev/shop.sh`) |
 |---|---|---|---|---|
-| 8.0.5 | ✅ 6/6 | ✅ reference version | ✅ | ✅ |
-| 8.2.9 (latest 8.x) | ✅ 6/6 | ✅ 3 new fields not mapped (additive) | ✅ | ✅ |
+| 8.0.5 | ✅ 11/11 | ✅ reference version | ✅ | ✅ |
+| 8.2.9 (latest 8.x) | ✅ 11/11 | ✅ 3 new fields not mapped yet, preserved by `update()` | ✅ | ✅ |
 | 9.2.1 (latest stable 9.x) | ✅ 6/6 | ⚠️ 1 resource missing, 6 resources no longer exist, fields added/removed, many length limits changed | ✅ | ⚠️ needs workarounds |
 | 1.7.8.11 (latest 1.7) | ✅ 6/6 | ✅ no differences in the 53 resources that could be compared | ❌ 15 resources fail (HTTP 500) | ✅ |
 
@@ -29,9 +32,15 @@ fields), and a filter value with brackets returns every record (which `FilterQue
 
 ## 8.2.9
 
-- Fields in 8.2.9 that the shipped entities do not map (they are simply not read or written):
+- Fields in 8.2.9 that the shipped entities do not map:
   - `Combination`: `available_now`, `available_later` (multilingual)
   - `OrderPayment`: `id_employee`
+
+  Before unmapped-field preservation, `get()` + `update()` of a combination on 8.2.9 erased
+  `available_now`/`available_later` (PrestaShop's `PUT` resets omitted fields; reproduced on 8.2.9).
+  Entities now keep fields they do not map and send them back, verified with the same test
+  (`LiveShopTest`, 11 live tests, pass on 8.0.5 and 8.2.9). They are still not exposed as typed
+  getters/setters; `getUnmappedFields()` shows them.
 - No resources or fields removed, no type changes.
 
 ## 9.2.1

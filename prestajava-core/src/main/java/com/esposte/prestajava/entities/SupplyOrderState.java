@@ -2,6 +2,7 @@ package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.MultiLangField;
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -20,6 +21,18 @@ public class SupplyOrderState implements PSEntity {
     private String enclosed;
     private String color;
     private MultiLangField name;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "delivery_note",
+            "editable",
+            "receipt_state",
+            "pending_receipt",
+            "enclosed",
+            "color",
+            "name");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "supply_order_states"; }
@@ -41,6 +54,7 @@ public class SupplyOrderState implements PSEntity {
         XmlHelper.writeString(el, "enclosed", enclosed);
         XmlHelper.writeString(el, "color", color);
         XmlHelper.writeMultiLang(el, "name", name);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -54,11 +68,18 @@ public class SupplyOrderState implements PSEntity {
         this.enclosed = XmlHelper.readString(el, "enclosed");
         this.color = XmlHelper.readString(el, "color");
         this.name = XmlHelper.readMultiLang(el, "name");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (name == null) throw new IllegalStateException("'name' is required");

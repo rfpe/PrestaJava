@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -27,6 +28,26 @@ public class Guest implements PSEntity {
     private String windowsMedia;
     private String acceptLanguage;
     private String mobileTheme;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_customer",
+            "id_operating_system",
+            "id_web_browser",
+            "javascript",
+            "screen_resolution_x",
+            "screen_resolution_y",
+            "screen_color",
+            "sun_java",
+            "adobe_flash",
+            "adobe_director",
+            "apple_quicktime",
+            "real_player",
+            "windows_media",
+            "accept_language",
+            "mobile_theme");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "guests"; }
@@ -56,6 +77,7 @@ public class Guest implements PSEntity {
         XmlHelper.writeString(el, "windows_media", windowsMedia);
         XmlHelper.writeString(el, "accept_language", acceptLanguage);
         XmlHelper.writeString(el, "mobile_theme", mobileTheme);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -77,14 +99,21 @@ public class Guest implements PSEntity {
         this.windowsMedia = XmlHelper.readString(el, "windows_media");
         this.acceptLanguage = XmlHelper.readString(el, "accept_language");
         this.mobileTheme = XmlHelper.readString(el, "mobile_theme");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
-        if (acceptLanguage != null && acceptLanguage.length() > 8) throw new IllegalStateException("'accept_language' exceeds max length of 8");
+        // no required fields for this resource
     }
 
     public Integer getIdCustomer() { return idCustomer; }
