@@ -1,6 +1,9 @@
 package com.esposte.prestajava.codegen;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Generates a Java source file for a PrestaShop entity from a list of {@link FieldDescriptor}s.
@@ -14,6 +17,14 @@ import java.util.List;
  * </ul>
  */
 public class EntityGenerator {
+
+    /**
+     * Writable fields that toXml() must never send back. They are still read.
+     * products.position_in_category: sending it (even unchanged) makes PrestaShop 8.x answer
+     * HTTP 500 (PHP warning in Product::setWsPositionInCategory), so update() would always fail.
+     */
+    static final Map<String, Set<String>> NEVER_WRITE = Map.of(
+            "products", Set.of("position_in_category"));
 
     /**
      * Generates the full Java source for one entity class.
@@ -35,6 +46,7 @@ public class EntityGenerator {
             sb.append("import com.esposte.prestajava.core.MultiLangField;\n");
         }
         sb.append("import com.esposte.prestajava.core.PSEntity;\n");
+        sb.append("import com.esposte.prestajava.core.UnmappedFields;\n");
         sb.append("import com.esposte.prestajava.core.XmlHelper;\n");
         sb.append("import org.w3c.dom.Document;\n");
         sb.append("import org.w3c.dom.Element;\n\n");
@@ -56,6 +68,16 @@ public class EntityGenerator {
         }
         sb.append("\n");
 
+        // Fields this class reads itself; everything else in a response is kept in
+        // unmappedFields and sent back by toXml() (PUT resets fields it does not receive)
+        Set<String> mapped = new java.util.LinkedHashSet<>();
+        mapped.add("id");
+        fields.forEach(f -> mapped.add(f.getXmlName()));
+        sb.append("    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(\n");
+        sb.append(mapped.stream().map(n -> "            \"" + n + "\"").collect(Collectors.joining(",\n")));
+        sb.append(");\n\n");
+        sb.append("    private UnmappedFields unmappedFields = UnmappedFields.empty();\n\n");
+
         // resourceName()
         sb.append("    @Override\n");
         sb.append("    public String resourceName() { return \"").append(resourceName).append("\"; }\n\n");
@@ -72,11 +94,14 @@ public class EntityGenerator {
         sb.append("    public Element toXml(Document doc) {\n");
         sb.append("        Element el = doc.createElement(\"").append(xmlRootName).append("\");\n");
         sb.append("        XmlHelper.writeInt(el, \"id\", id);\n");
+        Set<String> neverWrite = NEVER_WRITE.getOrDefault(resourceName, Set.of());
         for (FieldDescriptor f : fields) {
             if ("id".equals(f.getJavaName())) continue; // already written above
             if (f.isReadOnly()) continue;
+            if (neverWrite.contains(f.getXmlName())) continue;
             appendWriteCall(sb, f);
         }
+        sb.append("        unmappedFields.appendTo(el);\n");
         sb.append("        return el;\n");
         sb.append("    }\n\n");
 
@@ -89,7 +114,14 @@ public class EntityGenerator {
             if ("id".equals(f.getJavaName())) continue; // already read above
             appendReadCall(sb, f);
         }
+        sb.append("        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);\n");
         sb.append("    }\n\n");
+
+        sb.append("    /**\n");
+        sb.append("     * Fields from the last response that this class does not map (e.g. added by a newer\n");
+        sb.append("     * PrestaShop version). They are sent back unchanged by update().\n");
+        sb.append("     */\n");
+        sb.append("    public UnmappedFields getUnmappedFields() { return unmappedFields; }\n\n");
 
         // validate()
         appendValidateMethod(sb, fields);
@@ -173,9 +205,11 @@ public class EntityGenerator {
     }
 
     private void appendValidateMethod(StringBuilder sb, List<FieldDescriptor> fields) {
+        // Only required fields are checked. Length limits differ between PrestaShop versions
+        // (and PrestaShop validates them itself), so they are not duplicated here.
         sb.append("    /**\n");
-        sb.append("     * Validates required fields and max-size constraints before sending to the API.\n");
-        sb.append("     * @throws IllegalStateException if validation fails\n");
+        sb.append("     * Checks that required fields are set before sending to the API.\n");
+        sb.append("     * @throws IllegalStateException if a required field is null\n");
         sb.append("     */\n");
         sb.append("    public void validate() {\n");
         boolean hasChecks = false;
@@ -187,16 +221,9 @@ public class EntityGenerator {
                   .append("throw new IllegalStateException(\"'").append(f.getXmlName())
                   .append("' is required\");\n");
             }
-            if (f.getMaxSize() > 0 && f.getType() == FieldDescriptor.FieldType.STRING) {
-                hasChecks = true;
-                sb.append("        if (").append(f.getJavaName()).append(" != null && ")
-                  .append(f.getJavaName()).append(".length() > ").append(f.getMaxSize()).append(") ")
-                  .append("throw new IllegalStateException(\"'").append(f.getXmlName())
-                  .append("' exceeds max length of ").append(f.getMaxSize()).append("\");\n");
-            }
         }
         if (!hasChecks) {
-            sb.append("        // no required fields or size constraints defined for this resource\n");
+            sb.append("        // no required fields for this resource\n");
         }
         sb.append("    }\n\n");
     }

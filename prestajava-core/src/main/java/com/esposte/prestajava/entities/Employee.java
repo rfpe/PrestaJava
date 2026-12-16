@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -39,6 +40,37 @@ public class Employee implements PSEntity {
     private String resetPasswordValidity;
     private String hasEnabledGravatar;
 
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_lang",
+            "last_passwd_gen",
+            "stats_date_from",
+            "stats_date_to",
+            "stats_compare_from",
+            "stats_compare_to",
+            "passwd",
+            "lastname",
+            "firstname",
+            "email",
+            "active",
+            "id_profile",
+            "bo_color",
+            "default_tab",
+            "bo_theme",
+            "bo_css",
+            "bo_width",
+            "bo_menu",
+            "stats_compare_option",
+            "preselect_date_range",
+            "id_last_order",
+            "id_last_customer_message",
+            "id_last_customer",
+            "reset_password_token",
+            "reset_password_validity",
+            "has_enabled_gravatar");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
+
     @Override
     public String resourceName() { return "employees"; }
 
@@ -73,6 +105,7 @@ public class Employee implements PSEntity {
         XmlHelper.writeString(el, "reset_password_token", resetPasswordToken);
         XmlHelper.writeString(el, "reset_password_validity", resetPasswordValidity);
         XmlHelper.writeString(el, "has_enabled_gravatar", hasEnabledGravatar);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -105,28 +138,26 @@ public class Employee implements PSEntity {
         this.resetPasswordToken = XmlHelper.readString(el, "reset_password_token");
         this.resetPasswordValidity = XmlHelper.readString(el, "reset_password_validity");
         this.hasEnabledGravatar = XmlHelper.readString(el, "has_enabled_gravatar");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idLang == null) throw new IllegalStateException("'id_lang' is required");
         if (passwd == null) throw new IllegalStateException("'passwd' is required");
-        if (passwd != null && passwd.length() > 255) throw new IllegalStateException("'passwd' exceeds max length of 255");
         if (lastname == null) throw new IllegalStateException("'lastname' is required");
-        if (lastname != null && lastname.length() > 255) throw new IllegalStateException("'lastname' exceeds max length of 255");
         if (firstname == null) throw new IllegalStateException("'firstname' is required");
-        if (firstname != null && firstname.length() > 255) throw new IllegalStateException("'firstname' exceeds max length of 255");
         if (email == null) throw new IllegalStateException("'email' is required");
-        if (email != null && email.length() > 255) throw new IllegalStateException("'email' exceeds max length of 255");
         if (idProfile == null) throw new IllegalStateException("'id_profile' is required");
-        if (boColor != null && boColor.length() > 32) throw new IllegalStateException("'bo_color' exceeds max length of 32");
-        if (boTheme != null && boTheme.length() > 32) throw new IllegalStateException("'bo_theme' exceeds max length of 32");
-        if (boCss != null && boCss.length() > 64) throw new IllegalStateException("'bo_css' exceeds max length of 64");
-        if (preselectDateRange != null && preselectDateRange.length() > 32) throw new IllegalStateException("'preselect_date_range' exceeds max length of 32");
-        if (resetPasswordToken != null && resetPasswordToken.length() > 40) throw new IllegalStateException("'reset_password_token' exceeds max length of 40");
     }
 
     public Integer getIdLang() { return idLang; }

@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -18,6 +19,17 @@ public class ProductSupplier implements PSEntity {
     private Integer idCurrency;
     private String productSupplierReference;
     private String productSupplierPriceTe;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_product",
+            "id_product_attribute",
+            "id_supplier",
+            "id_currency",
+            "product_supplier_reference",
+            "product_supplier_price_te");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "product_suppliers"; }
@@ -38,6 +50,7 @@ public class ProductSupplier implements PSEntity {
         XmlHelper.writeInt(el, "id_currency", idCurrency);
         XmlHelper.writeString(el, "product_supplier_reference", productSupplierReference);
         XmlHelper.writeString(el, "product_supplier_price_te", productSupplierPriceTe);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -50,17 +63,23 @@ public class ProductSupplier implements PSEntity {
         this.idCurrency = XmlHelper.readInt(el, "id_currency");
         this.productSupplierReference = XmlHelper.readString(el, "product_supplier_reference");
         this.productSupplierPriceTe = XmlHelper.readString(el, "product_supplier_price_te");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idProduct == null) throw new IllegalStateException("'id_product' is required");
         if (idProductAttribute == null) throw new IllegalStateException("'id_product_attribute' is required");
         if (idSupplier == null) throw new IllegalStateException("'id_supplier' is required");
-        if (productSupplierReference != null && productSupplierReference.length() > 64) throw new IllegalStateException("'product_supplier_reference' exceeds max length of 64");
     }
 
     public Integer getIdProduct() { return idProduct; }

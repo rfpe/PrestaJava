@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -29,6 +30,28 @@ public class SpecificPrice implements PSEntity {
     private String reductionType;
     private String from;
     private String to;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_shop_group",
+            "id_shop",
+            "id_cart",
+            "id_product",
+            "id_product_attribute",
+            "id_currency",
+            "id_country",
+            "id_group",
+            "id_customer",
+            "id_specific_price_rule",
+            "price",
+            "from_quantity",
+            "reduction",
+            "reduction_tax",
+            "reduction_type",
+            "from",
+            "to");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "specific_prices"; }
@@ -60,6 +83,7 @@ public class SpecificPrice implements PSEntity {
         XmlHelper.writeString(el, "reduction_type", reductionType);
         XmlHelper.writeString(el, "from", from);
         XmlHelper.writeString(el, "to", to);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -83,11 +107,18 @@ public class SpecificPrice implements PSEntity {
         this.reductionType = XmlHelper.readString(el, "reduction_type");
         this.from = XmlHelper.readString(el, "from");
         this.to = XmlHelper.readString(el, "to");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idShop == null) throw new IllegalStateException("'id_shop' is required");

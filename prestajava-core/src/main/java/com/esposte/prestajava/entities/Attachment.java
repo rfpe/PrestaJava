@@ -2,6 +2,7 @@ package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.MultiLangField;
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -19,6 +20,17 @@ public class Attachment implements PSEntity {
     private String mime;
     private MultiLangField name;
     private MultiLangField description;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "file",
+            "file_name",
+            "file_size",
+            "mime",
+            "name",
+            "description");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "attachments"; }
@@ -39,6 +51,7 @@ public class Attachment implements PSEntity {
         XmlHelper.writeString(el, "mime", mime);
         XmlHelper.writeMultiLang(el, "name", name);
         XmlHelper.writeMultiLang(el, "description", description);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -51,18 +64,22 @@ public class Attachment implements PSEntity {
         this.mime = XmlHelper.readString(el, "mime");
         this.name = XmlHelper.readMultiLang(el, "name");
         this.description = XmlHelper.readMultiLang(el, "description");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (file == null) throw new IllegalStateException("'file' is required");
-        if (file != null && file.length() > 40) throw new IllegalStateException("'file' exceeds max length of 40");
-        if (fileName != null && fileName.length() > 128) throw new IllegalStateException("'file_name' exceeds max length of 128");
         if (mime == null) throw new IllegalStateException("'mime' is required");
-        if (mime != null && mime.length() > 128) throw new IllegalStateException("'mime' exceeds max length of 128");
         if (name == null) throw new IllegalStateException("'name' is required");
     }
 

@@ -2,6 +2,7 @@ package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.MultiLangField;
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -34,6 +35,32 @@ public class Carrier implements PSEntity {
     private String needRange;
     private String position;
     private MultiLangField delay;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "deleted",
+            "is_module",
+            "id_tax_rules_group",
+            "id_reference",
+            "name",
+            "active",
+            "is_free",
+            "url",
+            "shipping_handling",
+            "shipping_external",
+            "range_behavior",
+            "shipping_method",
+            "max_width",
+            "max_height",
+            "max_depth",
+            "max_weight",
+            "grade",
+            "external_module_name",
+            "need_range",
+            "position",
+            "delay");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "carriers"; }
@@ -69,6 +96,7 @@ public class Carrier implements PSEntity {
         XmlHelper.writeString(el, "need_range", needRange);
         XmlHelper.writeString(el, "position", position);
         XmlHelper.writeMultiLang(el, "delay", delay);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -96,18 +124,22 @@ public class Carrier implements PSEntity {
         this.needRange = XmlHelper.readString(el, "need_range");
         this.position = XmlHelper.readString(el, "position");
         this.delay = XmlHelper.readMultiLang(el, "delay");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (name == null) throw new IllegalStateException("'name' is required");
-        if (name != null && name.length() > 64) throw new IllegalStateException("'name' exceeds max length of 64");
         if (active == null) throw new IllegalStateException("'active' is required");
-        if (grade != null && grade.length() > 1) throw new IllegalStateException("'grade' exceeds max length of 1");
-        if (externalModuleName != null && externalModuleName.length() > 64) throw new IllegalStateException("'external_module_name' exceeds max length of 64");
         if (delay == null) throw new IllegalStateException("'delay' is required");
     }
 

@@ -2,6 +2,7 @@ package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.MultiLangField;
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -30,6 +31,28 @@ public class Store implements PSEntity {
     private MultiLangField address1;
     private MultiLangField address2;
     private MultiLangField note;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_country",
+            "id_state",
+            "hours",
+            "postcode",
+            "city",
+            "latitude",
+            "longitude",
+            "phone",
+            "fax",
+            "email",
+            "active",
+            "date_add",
+            "date_upd",
+            "name",
+            "address1",
+            "address2",
+            "note");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "stores"; }
@@ -61,6 +84,7 @@ public class Store implements PSEntity {
         XmlHelper.writeMultiLang(el, "address1", address1);
         XmlHelper.writeMultiLang(el, "address2", address2);
         XmlHelper.writeMultiLang(el, "note", note);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -84,22 +108,22 @@ public class Store implements PSEntity {
         this.address1 = XmlHelper.readMultiLang(el, "address1");
         this.address2 = XmlHelper.readMultiLang(el, "address2");
         this.note = XmlHelper.readMultiLang(el, "note");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idCountry == null) throw new IllegalStateException("'id_country' is required");
-        if (postcode != null && postcode.length() > 12) throw new IllegalStateException("'postcode' exceeds max length of 12");
         if (city == null) throw new IllegalStateException("'city' is required");
-        if (city != null && city.length() > 64) throw new IllegalStateException("'city' exceeds max length of 64");
-        if (latitude != null && latitude.length() > 13) throw new IllegalStateException("'latitude' exceeds max length of 13");
-        if (longitude != null && longitude.length() > 13) throw new IllegalStateException("'longitude' exceeds max length of 13");
-        if (phone != null && phone.length() > 16) throw new IllegalStateException("'phone' exceeds max length of 16");
-        if (fax != null && fax.length() > 16) throw new IllegalStateException("'fax' exceeds max length of 16");
-        if (email != null && email.length() > 255) throw new IllegalStateException("'email' exceeds max length of 255");
         if (active == null) throw new IllegalStateException("'active' is required");
         if (name == null) throw new IllegalStateException("'name' is required");
         if (address1 == null) throw new IllegalStateException("'address1' is required");

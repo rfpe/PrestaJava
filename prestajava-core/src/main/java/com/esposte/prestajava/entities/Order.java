@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -58,6 +59,57 @@ public class Order implements PSEntity {
     private String roundType;
     private java.math.BigDecimal conversionRate;
     private String reference;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_address_delivery",
+            "id_address_invoice",
+            "id_cart",
+            "id_currency",
+            "id_lang",
+            "id_customer",
+            "id_carrier",
+            "current_state",
+            "module",
+            "invoice_number",
+            "invoice_date",
+            "delivery_number",
+            "delivery_date",
+            "valid",
+            "date_add",
+            "date_upd",
+            "shipping_number",
+            "note",
+            "id_shop_group",
+            "id_shop",
+            "secure_key",
+            "payment",
+            "recyclable",
+            "gift",
+            "gift_message",
+            "mobile_theme",
+            "total_discounts",
+            "total_discounts_tax_incl",
+            "total_discounts_tax_excl",
+            "total_paid",
+            "total_paid_tax_incl",
+            "total_paid_tax_excl",
+            "total_paid_real",
+            "total_products",
+            "total_products_wt",
+            "total_shipping",
+            "total_shipping_tax_incl",
+            "total_shipping_tax_excl",
+            "carrier_tax_rate",
+            "total_wrapping",
+            "total_wrapping_tax_incl",
+            "total_wrapping_tax_excl",
+            "round_mode",
+            "round_type",
+            "conversion_rate",
+            "reference");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "orders"; }
@@ -118,6 +170,7 @@ public class Order implements PSEntity {
         XmlHelper.writeString(el, "round_type", roundType);
         XmlHelper.writeDecimal(el, "conversion_rate", conversionRate);
         XmlHelper.writeString(el, "reference", reference);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -170,11 +223,18 @@ public class Order implements PSEntity {
         this.roundType = XmlHelper.readString(el, "round_type");
         this.conversionRate = XmlHelper.readDecimal(el, "conversion_rate");
         this.reference = XmlHelper.readString(el, "reference");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idAddressDelivery == null) throw new IllegalStateException("'id_address_delivery' is required");

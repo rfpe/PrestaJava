@@ -2,6 +2,7 @@ package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.MultiLangField;
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -85,6 +86,82 @@ public class Product implements PSEntity {
     private MultiLangField availableNow;
     private MultiLangField availableLater;
 
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_manufacturer",
+            "id_supplier",
+            "id_category_default",
+            "new",
+            "cache_default_attribute",
+            "id_default_image",
+            "id_default_combination",
+            "id_tax_rules_group",
+            "position_in_category",
+            "manufacturer_name",
+            "quantity",
+            "type",
+            "id_shop_default",
+            "reference",
+            "supplier_reference",
+            "location",
+            "width",
+            "height",
+            "depth",
+            "weight",
+            "quantity_discount",
+            "ean13",
+            "isbn",
+            "upc",
+            "mpn",
+            "cache_is_pack",
+            "cache_has_attachments",
+            "is_virtual",
+            "state",
+            "additional_delivery_times",
+            "delivery_in_stock",
+            "delivery_out_stock",
+            "product_type",
+            "on_sale",
+            "online_only",
+            "ecotax",
+            "minimal_quantity",
+            "low_stock_threshold",
+            "low_stock_alert",
+            "price",
+            "wholesale_price",
+            "unity",
+            "unit_price",
+            "unit_price_ratio",
+            "additional_shipping_cost",
+            "customizable",
+            "text_fields",
+            "uploadable_files",
+            "active",
+            "redirect_type",
+            "id_type_redirected",
+            "available_for_order",
+            "available_date",
+            "show_condition",
+            "condition",
+            "show_price",
+            "indexed",
+            "visibility",
+            "advanced_stock_management",
+            "date_add",
+            "date_upd",
+            "pack_stock_type",
+            "meta_description",
+            "meta_keywords",
+            "meta_title",
+            "link_rewrite",
+            "name",
+            "description",
+            "description_short",
+            "available_now",
+            "available_later");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
+
     @Override
     public String resourceName() { return "products"; }
 
@@ -106,7 +183,6 @@ public class Product implements PSEntity {
         XmlHelper.writeInt(el, "id_default_image", idDefaultImage);
         XmlHelper.writeInt(el, "id_default_combination", idDefaultCombination);
         XmlHelper.writeInt(el, "id_tax_rules_group", idTaxRulesGroup);
-        XmlHelper.writeString(el, "position_in_category", positionInCategory);
         XmlHelper.writeString(el, "type", type);
         XmlHelper.writeInt(el, "id_shop_default", idShopDefault);
         XmlHelper.writeString(el, "reference", reference);
@@ -167,6 +243,7 @@ public class Product implements PSEntity {
         XmlHelper.writeMultiLang(el, "description_short", descriptionShort);
         XmlHelper.writeMultiLang(el, "available_now", availableNow);
         XmlHelper.writeMultiLang(el, "available_later", availableLater);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -244,20 +321,20 @@ public class Product implements PSEntity {
         this.descriptionShort = XmlHelper.readMultiLang(el, "description_short");
         this.availableNow = XmlHelper.readMultiLang(el, "available_now");
         this.availableLater = XmlHelper.readMultiLang(el, "available_later");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
-        if (reference != null && reference.length() > 64) throw new IllegalStateException("'reference' exceeds max length of 64");
-        if (supplierReference != null && supplierReference.length() > 64) throw new IllegalStateException("'supplier_reference' exceeds max length of 64");
-        if (location != null && location.length() > 255) throw new IllegalStateException("'location' exceeds max length of 255");
-        if (ean13 != null && ean13.length() > 13) throw new IllegalStateException("'ean13' exceeds max length of 13");
-        if (isbn != null && isbn.length() > 32) throw new IllegalStateException("'isbn' exceeds max length of 32");
-        if (upc != null && upc.length() > 12) throw new IllegalStateException("'upc' exceeds max length of 12");
-        if (mpn != null && mpn.length() > 40) throw new IllegalStateException("'mpn' exceeds max length of 40");
         if (price == null) throw new IllegalStateException("'price' is required");
     }
 

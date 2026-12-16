@@ -2,6 +2,7 @@ package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.MultiLangField;
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -17,6 +18,15 @@ public class ProductOptionValue implements PSEntity {
     private String color;
     private String position;
     private MultiLangField name;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_attribute_group",
+            "color",
+            "position",
+            "name");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "product_option_values"; }
@@ -35,6 +45,7 @@ public class ProductOptionValue implements PSEntity {
         XmlHelper.writeString(el, "color", color);
         XmlHelper.writeString(el, "position", position);
         XmlHelper.writeMultiLang(el, "name", name);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -45,11 +56,18 @@ public class ProductOptionValue implements PSEntity {
         this.color = XmlHelper.readString(el, "color");
         this.position = XmlHelper.readString(el, "position");
         this.name = XmlHelper.readMultiLang(el, "name");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idAttributeGroup == null) throw new IllegalStateException("'id_attribute_group' is required");

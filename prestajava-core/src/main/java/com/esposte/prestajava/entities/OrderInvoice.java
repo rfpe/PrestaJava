@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -30,6 +31,29 @@ public class OrderInvoice implements PSEntity {
     private String shopAddress;
     private String note;
     private java.time.LocalDateTime dateAdd;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_order",
+            "number",
+            "delivery_number",
+            "delivery_date",
+            "total_discount_tax_excl",
+            "total_discount_tax_incl",
+            "total_paid_tax_excl",
+            "total_paid_tax_incl",
+            "total_products",
+            "total_products_wt",
+            "total_shipping_tax_excl",
+            "total_shipping_tax_incl",
+            "shipping_tax_computation_method",
+            "total_wrapping_tax_excl",
+            "total_wrapping_tax_incl",
+            "shop_address",
+            "note",
+            "date_add");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "order_invoices"; }
@@ -62,6 +86,7 @@ public class OrderInvoice implements PSEntity {
         XmlHelper.writeString(el, "shop_address", shopAddress);
         XmlHelper.writeString(el, "note", note);
         XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -86,16 +111,22 @@ public class OrderInvoice implements PSEntity {
         this.shopAddress = XmlHelper.readString(el, "shop_address");
         this.note = XmlHelper.readString(el, "note");
         { String _v = XmlHelper.readString(el, "date_add"); this.dateAdd = (_v != null && !_v.isEmpty() && !_v.startsWith("0000")) ? java.time.LocalDateTime.parse(_v.replace(" ", "T")) : null; }
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idOrder == null) throw new IllegalStateException("'id_order' is required");
         if (number == null) throw new IllegalStateException("'number' is required");
-        if (shopAddress != null && shopAddress.length() > 1000) throw new IllegalStateException("'shop_address' exceeds max length of 1000");
     }
 
     public Integer getIdOrder() { return idOrder; }

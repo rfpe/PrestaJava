@@ -2,6 +2,7 @@ package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.MultiLangField;
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -24,6 +25,22 @@ public class Country implements PSEntity {
     private String zipCodeFormat;
     private String displayTaxLabel;
     private MultiLangField name;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_zone",
+            "id_currency",
+            "call_prefix",
+            "iso_code",
+            "active",
+            "contains_states",
+            "need_identification_number",
+            "need_zip_code",
+            "zip_code_format",
+            "display_tax_label",
+            "name");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "countries"; }
@@ -49,6 +66,7 @@ public class Country implements PSEntity {
         XmlHelper.writeString(el, "zip_code_format", zipCodeFormat);
         XmlHelper.writeString(el, "display_tax_label", displayTaxLabel);
         XmlHelper.writeMultiLang(el, "name", name);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -66,16 +84,22 @@ public class Country implements PSEntity {
         this.zipCodeFormat = XmlHelper.readString(el, "zip_code_format");
         this.displayTaxLabel = XmlHelper.readString(el, "display_tax_label");
         this.name = XmlHelper.readMultiLang(el, "name");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idZone == null) throw new IllegalStateException("'id_zone' is required");
         if (isoCode == null) throw new IllegalStateException("'iso_code' is required");
-        if (isoCode != null && isoCode.length() > 3) throw new IllegalStateException("'iso_code' exceeds max length of 3");
         if (containsStates == null) throw new IllegalStateException("'contains_states' is required");
         if (needIdentificationNumber == null) throw new IllegalStateException("'need_identification_number' is required");
         if (displayTaxLabel == null) throw new IllegalStateException("'display_tax_label' is required");

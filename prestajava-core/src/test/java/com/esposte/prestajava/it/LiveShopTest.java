@@ -1,8 +1,13 @@
 package com.esposte.prestajava.it;
 
 import com.esposte.prestajava.PrestaShopClient;
+import com.esposte.prestajava.core.PSEntity;
 import com.esposte.prestajava.core.ResourceContext;
+import com.esposte.prestajava.core.XmlHelper;
 import com.esposte.prestajava.core.exception.PSNotFoundException;
+import com.esposte.prestajava.entities.Address;
+import com.esposte.prestajava.entities.Category;
+import com.esposte.prestajava.entities.Combination;
 import com.esposte.prestajava.entities.Customer;
 import com.esposte.prestajava.entities.Manufacturer;
 import com.esposte.prestajava.entities.Product;
@@ -11,8 +16,20 @@ import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Base64;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.Assert.*;
 import static org.junit.Assume.assumeTrue;
@@ -34,6 +51,7 @@ public class LiveShopTest {
     private static final String DEV_KEY = "WWRRRXXRJSDLSTZ3751CLC4SNABIWRU4";
 
     private static String url;
+    private String key;
     private PrestaShopClient client;
     private final List<Integer> createdManufacturers = new ArrayList<>();
 
@@ -45,7 +63,7 @@ public class LiveShopTest {
 
     @Before
     public void setUp() {
-        String key = System.getenv().getOrDefault("PRESTASHOP_API_KEY", DEV_KEY);
+        key = System.getenv().getOrDefault("PRESTASHOP_API_KEY", DEV_KEY);
         client = PrestaShopClient.builder().baseUrl(url).apiKey(key).build();
     }
 
@@ -154,6 +172,84 @@ public class LiveShopTest {
         List<Product> found = products.filter().where("name", 1, englishName).display("full").fetch();
 
         assertTrue(found.stream().anyMatch(p -> first.getId().equals(p.getId())));
+    }
+
+    // -------------------------------------------------------------------------
+    // get() + unchanged update() must not change anything on the server. PrestaShop's PUT
+    // resets every field it does not receive, so this catches fields the entity classes do
+    // not map (e.g. fields added by a newer PrestaShop version) as well as write bugs.
+    // -------------------------------------------------------------------------
+
+    @Test
+    public void testUnchangedProductUpdatePreservesEveryField() throws Exception {
+        assertUnchangedUpdatePreservesEveryField(Product.class, "products", 0);
+    }
+
+    @Test
+    public void testUnchangedCombinationUpdatePreservesEveryField() throws Exception {
+        assertUnchangedUpdatePreservesEveryField(Combination.class, "combinations", 0);
+    }
+
+    @Test
+    public void testUnchangedCategoryUpdatePreservesEveryField() throws Exception {
+        assertUnchangedUpdatePreservesEveryField(Category.class, "categories", -1); // not the root
+    }
+
+    @Test
+    public void testUnchangedCustomerUpdatePreservesEveryField() throws Exception {
+        assertUnchangedUpdatePreservesEveryField(Customer.class, "customers", 0);
+    }
+
+    @Test
+    public void testUnchangedAddressUpdatePreservesEveryField() throws Exception {
+        assertUnchangedUpdatePreservesEveryField(Address.class, "addresses", 0);
+    }
+
+    /**
+     * Fields PrestaShop itself changes on every PUT, whatever the request contains (checked with
+     * plain curl requests on 8.0.5): customers get a new last_passwd_gen and lose their
+     * secure_key, which is read-only and so cannot be sent back.
+     */
+    private static final Map<String, List<String>> SERVER_SIDE_CHANGES = Map.of(
+            "customers", List.of("date_upd", "last_passwd_gen", "secure_key"));
+
+    /** @param index position in list(); negative counts from the end */
+    private <T extends PSEntity> void assertUnchangedUpdatePreservesEveryField(
+            Class<T> type, String resource, int index) throws Exception {
+        ResourceContext<T> context = client.resource(type);
+        List<Integer> ids = context.list();
+        assumeTrue("no " + resource + " in this shop", !ids.isEmpty());
+        int id = ids.get(index >= 0 ? index : ids.size() + index);
+
+        Map<String, String> before = rawFields(resource, id);
+        context.update(context.get(id));
+        Map<String, String> after = rawFields(resource, id);
+
+        for (String serverSide : SERVER_SIDE_CHANGES.getOrDefault(resource, List.of("date_upd"))) {
+            before.remove(serverSide);
+            after.remove(serverSide);
+        }
+        assertEquals(resource + "/" + id + " changed by an unchanged update()", before, after);
+    }
+
+    /** Field name to text content, straight from the API (not through the entity classes). */
+    private Map<String, String> rawFields(String resource, int id) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url + "/api/" + resource + "/" + id))
+                .header("Authorization", "Basic " + Base64.getEncoder()
+                        .encodeToString((key + ":").getBytes(StandardCharsets.UTF_8)))
+                .build();
+        String body = HttpClient.newHttpClient()
+                .send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)).body();
+        Element entity = XmlHelper.unwrapEnvelope(XmlHelper.parse(body));
+        Map<String, String> fields = new LinkedHashMap<>();
+        NodeList children = entity.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            Node child = children.item(i);
+            if (child.getNodeType() == Node.ELEMENT_NODE) {
+                fields.put(child.getNodeName(), child.getTextContent().replaceAll("\\s+", " ").trim());
+            }
+        }
+        return fields;
     }
 
     @Test(expected = PSNotFoundException.class)

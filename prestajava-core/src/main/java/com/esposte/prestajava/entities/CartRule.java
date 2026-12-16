@@ -2,6 +2,7 @@ package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.MultiLangField;
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -46,6 +47,44 @@ public class CartRule implements PSEntity {
     private java.time.LocalDateTime dateAdd;
     private java.time.LocalDateTime dateUpd;
     private MultiLangField name;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_customer",
+            "date_from",
+            "date_to",
+            "description",
+            "quantity",
+            "quantity_per_user",
+            "priority",
+            "partial_use",
+            "code",
+            "minimum_amount",
+            "minimum_amount_tax",
+            "minimum_amount_currency",
+            "minimum_amount_shipping",
+            "country_restriction",
+            "carrier_restriction",
+            "group_restriction",
+            "cart_rule_restriction",
+            "product_restriction",
+            "shop_restriction",
+            "free_shipping",
+            "reduction_percent",
+            "reduction_amount",
+            "reduction_tax",
+            "reduction_currency",
+            "reduction_product",
+            "reduction_exclude_special",
+            "gift_product",
+            "gift_product_attribute",
+            "highlight",
+            "active",
+            "date_add",
+            "date_upd",
+            "name");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "cart_rules"; }
@@ -93,6 +132,7 @@ public class CartRule implements PSEntity {
         XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         XmlHelper.writeMultiLang(el, "name", name);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -132,17 +172,22 @@ public class CartRule implements PSEntity {
         { String _v = XmlHelper.readString(el, "date_add"); this.dateAdd = (_v != null && !_v.isEmpty() && !_v.startsWith("0000")) ? java.time.LocalDateTime.parse(_v.replace(" ", "T")) : null; }
         { String _v = XmlHelper.readString(el, "date_upd"); this.dateUpd = (_v != null && !_v.isEmpty() && !_v.startsWith("0000")) ? java.time.LocalDateTime.parse(_v.replace(" ", "T")) : null; }
         this.name = XmlHelper.readMultiLang(el, "name");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (dateFrom == null) throw new IllegalStateException("'date_from' is required");
         if (dateTo == null) throw new IllegalStateException("'date_to' is required");
-        if (description != null && description.length() > 65534) throw new IllegalStateException("'description' exceeds max length of 65534");
-        if (code != null && code.length() > 254) throw new IllegalStateException("'code' exceeds max length of 254");
         if (name == null) throw new IllegalStateException("'name' is required");
     }
 

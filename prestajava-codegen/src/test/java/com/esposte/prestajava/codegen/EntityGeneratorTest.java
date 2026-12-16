@@ -64,8 +64,8 @@ public class EntityGeneratorTest {
         assertTrue(source.contains("public void validate()"));
         // required field check
         assertTrue(source.contains("'name' is required"));
-        // maxSize check
-        assertTrue(source.contains("'reference' exceeds max length of 64"));
+        // length limits differ between PrestaShop versions: not validated client-side
+        assertFalse(source.contains("exceeds max length"));
     }
 
     @Test
@@ -125,7 +125,7 @@ public class EntityGeneratorTest {
     public void testValidateWithoutConstraintsHasComment() {
         String src = new EntityGenerator().generate("p", "tags",
                 Arrays.asList(new FieldDescriptor("name", "name", FieldDescriptor.FieldType.STRING, false)));
-        assertTrue(src.contains("// no required fields or size constraints defined for this resource"));
+        assertTrue(src.contains("// no required fields for this resource"));
     }
 
     @Test
@@ -139,10 +139,26 @@ public class EntityGeneratorTest {
     }
 
     @Test
-    public void testMaxSizeIgnoredForNonStringFields() {
-        String src = new EntityGenerator().generate("p", "products", Arrays.asList(
-                new FieldDescriptor("price", "price", FieldDescriptor.FieldType.DECIMAL, false, false, false, 20, null)));
-        assertFalse(src.contains("exceeds max length"));
+    public void testMappedFieldsAndUnmappedRoundTripGenerated() {
+        String src = generateWithReadOnly();
+        assertTrue(src.contains("private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of("));
+        // read-only fields are mapped (read), so they are never captured and re-sent
+        assertTrue(src.contains("\"computed_field\""));
+        assertTrue(src.contains("this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);"));
+        assertTrue(src.contains("unmappedFields.appendTo(el);"));
+        assertTrue(src.contains("public UnmappedFields getUnmappedFields()"));
+    }
+
+    @Test
+    public void testPositionInCategoryReadButNeverWrittenForProducts() {
+        List<FieldDescriptor> fields = Arrays.asList(new FieldDescriptor(
+                "position_in_category", "positionInCategory", FieldDescriptor.FieldType.STRING, false));
+        String products = new EntityGenerator().generate("p", "products", fields);
+        assertTrue(products.contains("XmlHelper.readString(el, \"position_in_category\")"));
+        assertFalse(products.contains("XmlHelper.writeString(el, \"position_in_category\""));
+        // only products are affected
+        String other = new EntityGenerator().generate("p", "categories", fields);
+        assertTrue(other.contains("XmlHelper.writeString(el, \"position_in_category\""));
     }
 
     @Test

@@ -156,9 +156,14 @@ public final class XmlHelper {
     // Writing helpers (Java type → element)
     // -------------------------------------------------------------------------
 
+    // A null value writes nothing. PrestaShop's PUT gives an omitted field its default value,
+    // which keeps a null as null; an empty element would be stored as "" or 0 instead (e.g. a
+    // combination's low_stock_threshold would change from unset to 0 on every update()).
+
     public static void writeString(Element parent, String tagName, String value) {
+        if (value == null) return;
         Element child = parent.getOwnerDocument().createElement(tagName);
-        if (value != null) child.setTextContent(value);
+        child.setTextContent(value);
         parent.appendChild(child);
     }
 
@@ -167,11 +172,7 @@ public final class XmlHelper {
     }
 
     public static void writeBoolean(Element parent, String tagName, Boolean value) {
-        if (value == null) {
-            writeString(parent, tagName, null);
-        } else {
-            writeString(parent, tagName, value ? "1" : "0");
-        }
+        writeString(parent, tagName, value == null ? null : (value ? "1" : "0"));
     }
 
     public static void writeDecimal(Element parent, String tagName, BigDecimal value) {
@@ -179,7 +180,7 @@ public final class XmlHelper {
     }
 
     /**
-     * Writes a multilingual field.
+     * Writes a multilingual field. A null or empty field writes nothing.
      *
      * Output XML:
      * <pre>{@code
@@ -189,16 +190,15 @@ public final class XmlHelper {
      * }</pre>
      */
     public static void writeMultiLang(Element parent, String tagName, MultiLangField field) {
+        if (field == null || field.asMap().isEmpty()) return;
         Document doc = parent.getOwnerDocument();
         Element wrapper = doc.createElement(tagName);
-        if (field != null) {
-            field.asMap().forEach((langId, value) -> {
-                Element lang = doc.createElement("language");
-                lang.setAttribute("id", String.valueOf(langId));
-                if (value != null) lang.setTextContent(value);
-                wrapper.appendChild(lang);
-            });
-        }
+        field.asMap().forEach((langId, value) -> {
+            Element lang = doc.createElement("language");
+            lang.setAttribute("id", String.valueOf(langId));
+            if (value != null) lang.setTextContent(value);
+            wrapper.appendChild(lang);
+        });
         parent.appendChild(wrapper);
     }
 

@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -30,6 +31,29 @@ public class Cart implements PSEntity {
     private String allowSeperatedPackage;
     private java.time.LocalDateTime dateAdd;
     private java.time.LocalDateTime dateUpd;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_address_delivery",
+            "id_address_invoice",
+            "id_currency",
+            "id_customer",
+            "id_guest",
+            "id_lang",
+            "id_shop_group",
+            "id_shop",
+            "id_carrier",
+            "recyclable",
+            "gift",
+            "gift_message",
+            "mobile_theme",
+            "delivery_option",
+            "secure_key",
+            "allow_seperated_package",
+            "date_add",
+            "date_upd");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "carts"; }
@@ -62,6 +86,7 @@ public class Cart implements PSEntity {
         XmlHelper.writeString(el, "allow_seperated_package", allowSeperatedPackage);
         XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -86,16 +111,22 @@ public class Cart implements PSEntity {
         this.allowSeperatedPackage = XmlHelper.readString(el, "allow_seperated_package");
         { String _v = XmlHelper.readString(el, "date_add"); this.dateAdd = (_v != null && !_v.isEmpty() && !_v.startsWith("0000")) ? java.time.LocalDateTime.parse(_v.replace(" ", "T")) : null; }
         { String _v = XmlHelper.readString(el, "date_upd"); this.dateUpd = (_v != null && !_v.isEmpty() && !_v.startsWith("0000")) ? java.time.LocalDateTime.parse(_v.replace(" ", "T")) : null; }
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idCurrency == null) throw new IllegalStateException("'id_currency' is required");
         if (idLang == null) throw new IllegalStateException("'id_lang' is required");
-        if (secureKey != null && secureKey.length() > 32) throw new IllegalStateException("'secure_key' exceeds max length of 32");
     }
 
     public Integer getIdAddressDelivery() { return idAddressDelivery; }

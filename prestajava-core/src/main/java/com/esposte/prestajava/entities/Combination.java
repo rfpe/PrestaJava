@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -29,6 +30,28 @@ public class Combination implements PSEntity {
     private Boolean lowStockAlert;
     private String defaultOn;
     private java.time.LocalDate availableDate;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_product",
+            "ean13",
+            "isbn",
+            "upc",
+            "mpn",
+            "reference",
+            "supplier_reference",
+            "wholesale_price",
+            "price",
+            "ecotax",
+            "weight",
+            "unit_price_impact",
+            "minimal_quantity",
+            "low_stock_threshold",
+            "low_stock_alert",
+            "default_on",
+            "available_date");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "combinations"; }
@@ -60,6 +83,7 @@ public class Combination implements PSEntity {
         XmlHelper.writeBoolean(el, "low_stock_alert", lowStockAlert);
         XmlHelper.writeString(el, "default_on", defaultOn);
         XmlHelper.writeString(el, "available_date", availableDate != null ? availableDate.toString() : null);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -83,22 +107,21 @@ public class Combination implements PSEntity {
         this.lowStockAlert = XmlHelper.readBoolean(el, "low_stock_alert");
         this.defaultOn = XmlHelper.readString(el, "default_on");
         { String _v = XmlHelper.readString(el, "available_date"); this.availableDate = (_v != null && !_v.isEmpty() && !_v.startsWith("0000")) ? java.time.LocalDate.parse(_v) : null; }
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idProduct == null) throw new IllegalStateException("'id_product' is required");
-        if (ean13 != null && ean13.length() > 13) throw new IllegalStateException("'ean13' exceeds max length of 13");
-        if (isbn != null && isbn.length() > 32) throw new IllegalStateException("'isbn' exceeds max length of 32");
-        if (upc != null && upc.length() > 12) throw new IllegalStateException("'upc' exceeds max length of 12");
-        if (mpn != null && mpn.length() > 40) throw new IllegalStateException("'mpn' exceeds max length of 40");
-        if (reference != null && reference.length() > 64) throw new IllegalStateException("'reference' exceeds max length of 64");
-        if (supplierReference != null && supplierReference.length() > 64) throw new IllegalStateException("'supplier_reference' exceeds max length of 64");
-        if (ecotax != null && ecotax.length() > 20) throw new IllegalStateException("'ecotax' exceeds max length of 20");
-        if (unitPriceImpact != null && unitPriceImpact.length() > 20) throw new IllegalStateException("'unit_price_impact' exceeds max length of 20");
         if (minimalQuantity == null) throw new IllegalStateException("'minimal_quantity' is required");
     }
 

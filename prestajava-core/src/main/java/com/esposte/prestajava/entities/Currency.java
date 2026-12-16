@@ -2,6 +2,7 @@ package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.MultiLangField;
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -25,6 +26,23 @@ public class Currency implements PSEntity {
     private String unofficial;
     private String modified;
     private MultiLangField pattern;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "names",
+            "name",
+            "symbol",
+            "iso_code",
+            "numeric_iso_code",
+            "precision",
+            "conversion_rate",
+            "deleted",
+            "active",
+            "unofficial",
+            "modified",
+            "pattern");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "currencies"; }
@@ -51,6 +69,7 @@ public class Currency implements PSEntity {
         XmlHelper.writeString(el, "unofficial", unofficial);
         XmlHelper.writeString(el, "modified", modified);
         XmlHelper.writeMultiLang(el, "pattern", pattern);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -69,18 +88,22 @@ public class Currency implements PSEntity {
         this.unofficial = XmlHelper.readString(el, "unofficial");
         this.modified = XmlHelper.readString(el, "modified");
         this.pattern = XmlHelper.readMultiLang(el, "pattern");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (name == null) throw new IllegalStateException("'name' is required");
-        if (name != null && name.length() > 255) throw new IllegalStateException("'name' exceeds max length of 255");
         if (isoCode == null) throw new IllegalStateException("'iso_code' is required");
-        if (isoCode != null && isoCode.length() > 3) throw new IllegalStateException("'iso_code' exceeds max length of 3");
-        if (numericIsoCode != null && numericIsoCode.length() > 3) throw new IllegalStateException("'numeric_iso_code' exceeds max length of 3");
         if (conversionRate == null) throw new IllegalStateException("'conversion_rate' is required");
     }
 

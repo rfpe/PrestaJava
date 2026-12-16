@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -20,6 +21,19 @@ public class StockAvailable implements PSEntity {
     private String dependsOnStock;
     private String outOfStock;
     private String location;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_product",
+            "id_product_attribute",
+            "id_shop",
+            "id_shop_group",
+            "quantity",
+            "depends_on_stock",
+            "out_of_stock",
+            "location");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "stock_availables"; }
@@ -42,6 +56,7 @@ public class StockAvailable implements PSEntity {
         XmlHelper.writeString(el, "depends_on_stock", dependsOnStock);
         XmlHelper.writeString(el, "out_of_stock", outOfStock);
         XmlHelper.writeString(el, "location", location);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -56,20 +71,25 @@ public class StockAvailable implements PSEntity {
         this.dependsOnStock = XmlHelper.readString(el, "depends_on_stock");
         this.outOfStock = XmlHelper.readString(el, "out_of_stock");
         this.location = XmlHelper.readString(el, "location");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idProduct == null) throw new IllegalStateException("'id_product' is required");
         if (idProductAttribute == null) throw new IllegalStateException("'id_product_attribute' is required");
         if (quantity == null) throw new IllegalStateException("'quantity' is required");
-        if (quantity != null && quantity.length() > 10) throw new IllegalStateException("'quantity' exceeds max length of 10");
         if (dependsOnStock == null) throw new IllegalStateException("'depends_on_stock' is required");
         if (outOfStock == null) throw new IllegalStateException("'out_of_stock' is required");
-        if (location != null && location.length() > 255) throw new IllegalStateException("'location' exceeds max length of 255");
     }
 
     public Integer getIdProduct() { return idProduct; }

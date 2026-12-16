@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -19,6 +20,18 @@ public class Image implements PSEntity {
     private String suppliers;
     private String stores;
     private String customizations;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "general",
+            "products",
+            "categories",
+            "manufacturers",
+            "suppliers",
+            "stores",
+            "customizations");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "images"; }
@@ -40,6 +53,7 @@ public class Image implements PSEntity {
         XmlHelper.writeString(el, "suppliers", suppliers);
         XmlHelper.writeString(el, "stores", stores);
         XmlHelper.writeString(el, "customizations", customizations);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -53,14 +67,21 @@ public class Image implements PSEntity {
         this.suppliers = XmlHelper.readString(el, "suppliers");
         this.stores = XmlHelper.readString(el, "stores");
         this.customizations = XmlHelper.readString(el, "customizations");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
-        // no required fields or size constraints defined for this resource
+        // no required fields for this resource
     }
 
     public String getGeneral() { return general; }

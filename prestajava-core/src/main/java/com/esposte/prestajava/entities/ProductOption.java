@@ -2,6 +2,7 @@ package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.MultiLangField;
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -18,6 +19,16 @@ public class ProductOption implements PSEntity {
     private String position;
     private MultiLangField name;
     private MultiLangField publicName;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "is_color_group",
+            "group_type",
+            "position",
+            "name",
+            "public_name");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "product_options"; }
@@ -37,6 +48,7 @@ public class ProductOption implements PSEntity {
         XmlHelper.writeString(el, "position", position);
         XmlHelper.writeMultiLang(el, "name", name);
         XmlHelper.writeMultiLang(el, "public_name", publicName);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -48,11 +60,18 @@ public class ProductOption implements PSEntity {
         this.position = XmlHelper.readString(el, "position");
         this.name = XmlHelper.readMultiLang(el, "name");
         this.publicName = XmlHelper.readMultiLang(el, "public_name");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (groupType == null) throw new IllegalStateException("'group_type' is required");

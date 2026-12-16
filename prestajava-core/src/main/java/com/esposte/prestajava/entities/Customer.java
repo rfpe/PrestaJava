@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -45,6 +46,43 @@ public class Customer implements PSEntity {
     private String resetPasswordToken;
     private String resetPasswordValidity;
 
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_default_group",
+            "id_lang",
+            "newsletter_date_add",
+            "ip_registration_newsletter",
+            "last_passwd_gen",
+            "secure_key",
+            "deleted",
+            "passwd",
+            "lastname",
+            "firstname",
+            "email",
+            "id_gender",
+            "birthday",
+            "newsletter",
+            "optin",
+            "website",
+            "company",
+            "siret",
+            "ape",
+            "outstanding_allow_amount",
+            "show_public_prices",
+            "id_risk",
+            "max_payment_days",
+            "active",
+            "note",
+            "is_guest",
+            "id_shop",
+            "id_shop_group",
+            "date_add",
+            "date_upd",
+            "reset_password_token",
+            "reset_password_validity");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
+
     @Override
     public String resourceName() { return "customers"; }
 
@@ -88,6 +126,7 @@ public class Customer implements PSEntity {
         XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         XmlHelper.writeString(el, "reset_password_token", resetPasswordToken);
         XmlHelper.writeString(el, "reset_password_validity", resetPasswordValidity);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -126,23 +165,24 @@ public class Customer implements PSEntity {
         { String _v = XmlHelper.readString(el, "date_upd"); this.dateUpd = (_v != null && !_v.isEmpty() && !_v.startsWith("0000")) ? java.time.LocalDateTime.parse(_v.replace(" ", "T")) : null; }
         this.resetPasswordToken = XmlHelper.readString(el, "reset_password_token");
         this.resetPasswordValidity = XmlHelper.readString(el, "reset_password_validity");
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (passwd == null) throw new IllegalStateException("'passwd' is required");
-        if (passwd != null && passwd.length() > 255) throw new IllegalStateException("'passwd' exceeds max length of 255");
         if (lastname == null) throw new IllegalStateException("'lastname' is required");
-        if (lastname != null && lastname.length() > 255) throw new IllegalStateException("'lastname' exceeds max length of 255");
         if (firstname == null) throw new IllegalStateException("'firstname' is required");
-        if (firstname != null && firstname.length() > 255) throw new IllegalStateException("'firstname' exceeds max length of 255");
         if (email == null) throw new IllegalStateException("'email' is required");
-        if (email != null && email.length() > 255) throw new IllegalStateException("'email' exceeds max length of 255");
-        if (note != null && note.length() > 65000) throw new IllegalStateException("'note' exceeds max length of 65000");
-        if (resetPasswordToken != null && resetPasswordToken.length() > 40) throw new IllegalStateException("'reset_password_token' exceeds max length of 40");
     }
 
     public Integer getIdDefaultGroup() { return idDefaultGroup; }

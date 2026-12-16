@@ -43,6 +43,7 @@ public class XmlHelperTest {
         assertEquals(Boolean.FALSE, XmlHelper.readBoolean(root, "online_only"));
 
         XmlHelper.writeBoolean(root, "on_sale", null);
+        assertNull("null writes nothing", XmlHelper.firstChild(root, "on_sale"));
         assertNull("null must round-trip as null, not false", XmlHelper.readBoolean(root, "on_sale"));
         assertNull(XmlHelper.readBoolean(root, "missing"));
     }
@@ -117,5 +118,26 @@ public class XmlHelperTest {
         XmlHelper.writeString(root, "name", "  trimmed  ");
         // Direct text content is written as-is; reading trims
         assertEquals("trimmed", XmlHelper.readString(root, "name"));
+    }
+
+    @Test
+    public void testNullValuesWriteNothing() {
+        org.w3c.dom.Document doc = XmlHelper.newDocument();
+        org.w3c.dom.Element root = doc.createElement("product");
+        XmlHelper.writeString(root, "reference", null);
+        XmlHelper.writeInt(root, "id_supplier", null);
+        XmlHelper.writeDecimal(root, "price", null);
+        XmlHelper.writeMultiLang(root, "name", null);
+        XmlHelper.writeMultiLang(root, "description", MultiLangField.empty());
+        assertFalse(root.hasChildNodes());
+
+        XmlHelper.writeString(root, "reference", "");
+        assertEquals("an explicit empty string is still sent", "", XmlHelper.readString(root, "reference"));
+    }
+
+    @Test
+    public void testReadBooleanEmptyElementIsNull() {
+        org.w3c.dom.Element el = XmlHelper.parse("<p><active></active></p>").getDocumentElement();
+        assertNull(XmlHelper.readBoolean(el, "active"));
     }
 }

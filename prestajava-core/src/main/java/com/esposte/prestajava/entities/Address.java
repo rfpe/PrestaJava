@@ -1,6 +1,7 @@
 package com.esposte.prestajava.entities;
 
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -34,6 +35,33 @@ public class Address implements PSEntity {
     private Boolean deleted;
     private java.time.LocalDateTime dateAdd;
     private java.time.LocalDateTime dateUpd;
+
+    private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
+            "id",
+            "id_customer",
+            "id_manufacturer",
+            "id_supplier",
+            "id_warehouse",
+            "id_country",
+            "id_state",
+            "alias",
+            "company",
+            "lastname",
+            "firstname",
+            "vat_number",
+            "address1",
+            "address2",
+            "postcode",
+            "city",
+            "other",
+            "phone",
+            "phone_mobile",
+            "dni",
+            "deleted",
+            "date_add",
+            "date_upd");
+
+    private UnmappedFields unmappedFields = UnmappedFields.empty();
 
     @Override
     public String resourceName() { return "addresses"; }
@@ -70,6 +98,7 @@ public class Address implements PSEntity {
         XmlHelper.writeBoolean(el, "deleted", deleted);
         XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
+        unmappedFields.appendTo(el);
         return el;
     }
 
@@ -98,31 +127,26 @@ public class Address implements PSEntity {
         this.deleted = XmlHelper.readBoolean(el, "deleted");
         { String _v = XmlHelper.readString(el, "date_add"); this.dateAdd = (_v != null && !_v.isEmpty() && !_v.startsWith("0000")) ? java.time.LocalDateTime.parse(_v.replace(" ", "T")) : null; }
         { String _v = XmlHelper.readString(el, "date_upd"); this.dateUpd = (_v != null && !_v.isEmpty() && !_v.startsWith("0000")) ? java.time.LocalDateTime.parse(_v.replace(" ", "T")) : null; }
+        this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
     /**
-     * Validates required fields and max-size constraints before sending to the API.
-     * @throws IllegalStateException if validation fails
+     * Fields from the last response that this class does not map (e.g. added by a newer
+     * PrestaShop version). They are sent back unchanged by update().
+     */
+    public UnmappedFields getUnmappedFields() { return unmappedFields; }
+
+    /**
+     * Checks that required fields are set before sending to the API.
+     * @throws IllegalStateException if a required field is null
      */
     public void validate() {
         if (idCountry == null) throw new IllegalStateException("'id_country' is required");
         if (alias == null) throw new IllegalStateException("'alias' is required");
-        if (alias != null && alias.length() > 32) throw new IllegalStateException("'alias' exceeds max length of 32");
-        if (company != null && company.length() > 255) throw new IllegalStateException("'company' exceeds max length of 255");
         if (lastname == null) throw new IllegalStateException("'lastname' is required");
-        if (lastname != null && lastname.length() > 255) throw new IllegalStateException("'lastname' exceeds max length of 255");
         if (firstname == null) throw new IllegalStateException("'firstname' is required");
-        if (firstname != null && firstname.length() > 255) throw new IllegalStateException("'firstname' exceeds max length of 255");
         if (address1 == null) throw new IllegalStateException("'address1' is required");
-        if (address1 != null && address1.length() > 128) throw new IllegalStateException("'address1' exceeds max length of 128");
-        if (address2 != null && address2.length() > 128) throw new IllegalStateException("'address2' exceeds max length of 128");
-        if (postcode != null && postcode.length() > 12) throw new IllegalStateException("'postcode' exceeds max length of 12");
         if (city == null) throw new IllegalStateException("'city' is required");
-        if (city != null && city.length() > 64) throw new IllegalStateException("'city' exceeds max length of 64");
-        if (other != null && other.length() > 300) throw new IllegalStateException("'other' exceeds max length of 300");
-        if (phone != null && phone.length() > 32) throw new IllegalStateException("'phone' exceeds max length of 32");
-        if (phoneMobile != null && phoneMobile.length() > 32) throw new IllegalStateException("'phone_mobile' exceeds max length of 32");
-        if (dni != null && dni.length() > 16) throw new IllegalStateException("'dni' exceeds max length of 16");
     }
 
     public Integer getIdCustomer() { return idCustomer; }

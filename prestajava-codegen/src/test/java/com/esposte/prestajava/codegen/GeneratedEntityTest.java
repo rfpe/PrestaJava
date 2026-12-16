@@ -2,6 +2,7 @@ package com.esposte.prestajava.codegen;
 
 import com.esposte.prestajava.core.MultiLangField;
 import com.esposte.prestajava.core.PSEntity;
+import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -49,6 +50,7 @@ public class GeneratedEntityTest {
             + "<date_add readOnly=\"true\"/>"             // LOCAL_DATE_TIME, never written
             + "<date_upd/>"                               // LOCAL_DATE_TIME, written
             + "<name required=\"true\"><language id=\"1\"/></name>"
+            + "<position_in_category/>"                   // read, never written (PrestaShop bug)
             + "<associations><categories><category><id/></category></categories></associations>"
             + "</product></prestashop>";
 
@@ -228,14 +230,62 @@ public class GeneratedEntityTest {
     }
 
     @Test
-    public void testValidateRejectsTooLongString() throws Exception {
+    public void testValidateDoesNotCheckLength() throws Exception {
         PSEntity p = validProduct();
-        call(p, "setReference", "123456789");
-        try {
-            call(p, "validate");
-            fail("Expected IllegalStateException");
-        } catch (IllegalStateException e) {
-            assertEquals("'reference' exceeds max length of 8", e.getMessage());
-        }
+        call(p, "setReference", "longer than the schema's maxSize of 8");
+        assertNull(call(p, "validate"));
+    }
+
+    // -------------------------------------------------------------------------
+    // Fields the class does not map (e.g. added by a newer PrestaShop version)
+    // -------------------------------------------------------------------------
+
+    private static final String RESPONSE_WITH_UNKNOWN_FIELDS = "<product xmlns:xlink=\"http://www.w3.org/1999/xlink\">"
+            + "<id>7</id>"
+            + "<id_manufacturer xlink:href=\"http://shop/api/manufacturers/3\">3</id_manufacturer>"
+            + "<name><language id=\"1\" xlink:href=\"http://shop/api/languages/1\">Widget</language></name>"
+            + "<position_in_category>4</position_in_category>"
+            + "<brand_new_flag>1</brand_new_flag>"
+            + "<brand_new_text><language id=\"1\" xlink:href=\"http://shop/api/languages/1\">In stock</language>"
+            + "<language id=\"2\" xlink:href=\"http://shop/api/languages/2\">En stock</language></brand_new_text>"
+            + "<associations><categories><category><id>2</id></category></categories></associations>"
+            + "</product>";
+
+    @Test
+    public void testUnknownFieldsAreCaptured() throws Exception {
+        PSEntity p = newProduct();
+        p.fromXml(XmlHelper.parse(RESPONSE_WITH_UNKNOWN_FIELDS).getDocumentElement());
+
+        UnmappedFields unmapped = (UnmappedFields) call(p, "getUnmappedFields");
+        assertEquals(java.util.Set.of("brand_new_flag", "brand_new_text"), unmapped.names());
+        assertEquals("1", unmapped.text("brand_new_flag"));
+        assertEquals("4", call(p, "getPositionInCategory"));
+    }
+
+    @Test
+    public void testUpdateSendsUnknownFieldsBack() throws Exception {
+        PSEntity p = newProduct();
+        p.fromXml(XmlHelper.parse(RESPONSE_WITH_UNKNOWN_FIELDS).getDocumentElement());
+        call(p, "setName", MultiLangField.of(1, "Renamed"));
+
+        Element el = p.toXml(XmlHelper.newDocument());
+        String xml = XmlHelper.toString(el);
+
+        assertEquals("1", XmlHelper.readString(el, "brand_new_flag"));
+        MultiLangField text = XmlHelper.readMultiLang(el, "brand_new_text");
+        assertEquals("In stock", text.get(1));
+        assertEquals("En stock", text.get(2));
+        assertEquals("mapped values still come from the entity", "Renamed", XmlHelper.readMultiLang(el, "name").get(1));
+        assertFalse("xlink attributes are rejected by PrestaShop in requests", xml.contains("xlink"));
+        assertNull("associations are not sent (PrestaShop keeps them)", XmlHelper.firstChild(el, "associations"));
+        assertNull("position_in_category is never sent", XmlHelper.firstChild(el, "position_in_category"));
+    }
+
+    @Test
+    public void testNewEntityHasNoUnmappedFields() throws Exception {
+        PSEntity p = validProduct();
+        assertTrue(((UnmappedFields) call(p, "getUnmappedFields")).isEmpty());
+        Element el = p.toXml(XmlHelper.newDocument());
+        assertNull(XmlHelper.firstChild(el, "brand_new_flag"));
     }
 }
