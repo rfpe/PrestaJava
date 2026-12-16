@@ -3,6 +3,10 @@ package com.esposte.prestajava;
 import com.esposte.prestajava.core.MultiLangField;
 import com.esposte.prestajava.core.PSEntity;
 import com.esposte.prestajava.core.XmlHelper;
+import com.esposte.prestajava.core.exception.PSApiException;
+import com.esposte.prestajava.core.exception.PSAuthException;
+import com.esposte.prestajava.core.exception.PSNotFoundException;
+import com.esposte.prestajava.core.exception.PSValidationException;
 import com.github.tomakehurst.wiremock.junit.WireMockRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -231,6 +235,90 @@ public class PrestaShopClientTest {
 
         verify(postRequestedFor(urlPathEqualTo("/api/images/products/22"))
                 .withHeader("Content-Type", containing("multipart/form-data")));
+    }
+
+    @Test
+    public void testUploadImageKeepsHttpErrorType() throws IOException {
+        wireMock.stubFor(post(urlPathEqualTo("/api/images/products/22"))
+                .willReturn(aResponse().withStatus(401)));
+        File tmpImage = File.createTempFile("test-image", ".jpg");
+        tmpImage.deleteOnExit();
+
+        try {
+            client.uploadImage("images/products/22", tmpImage);
+            fail("Expected PSAuthException");
+        } catch (PSAuthException e) {
+            assertEquals(401, e.getStatusCode());
+        }
+    }
+
+    @Test
+    public void testUploadImageMissingFileFails() {
+        try {
+            client.uploadImage("images/products/22", new File("/nonexistent/image.jpg"));
+            fail("Expected PSApiException");
+        } catch (PSApiException e) {
+            assertTrue(e.getMessage().contains("cannot read"));
+            assertTrue(e.getCause() instanceof IOException);
+        }
+        wireMock.verify(0, postRequestedFor(anyUrl()));
+    }
+
+    @Test
+    public void testInterruptedRequestRestoresInterruptFlag() {
+        wireMock.stubFor(get(urlPathEqualTo("/api/products/1"))
+                .willReturn(aResponse().withStatus(200).withFixedDelay(5_000)));
+
+        Thread.currentThread().interrupt();
+        try {
+            client.resource(StubProduct.class).get(1);
+            fail("Expected PSApiException");
+        } catch (PSApiException e) {
+            assertTrue(e.getCause() instanceof InterruptedException);
+            assertTrue("interrupt flag must be restored", Thread.currentThread().isInterrupted());
+        } finally {
+            Thread.interrupted(); // clear it so other tests are not affected
+        }
+    }
+
+    @Test
+    public void testConnectionFailureWrapped() {
+        PrestaShopClient offline = PrestaShopClient.builder()
+                .baseUrl("http://127.0.0.1:1")
+                .apiKey(API_KEY)
+                .build();
+        try {
+            offline.resource(StubProduct.class).get(1);
+            fail("Expected PSApiException");
+        } catch (PSApiException e) {
+            assertEquals(0, e.getStatusCode());
+            assertTrue(e.getCause() instanceof IOException);
+        }
+    }
+
+    @Test
+    public void testHttpStatusMapping() {
+        wireMock.stubFor(get(urlPathEqualTo("/api/products/403")).willReturn(aResponse().withStatus(403)));
+        wireMock.stubFor(get(urlPathEqualTo("/api/products/404")).willReturn(aResponse().withStatus(404)));
+        wireMock.stubFor(get(urlPathEqualTo("/api/products/422")).willReturn(aResponse().withStatus(422)
+                .withBody("<prestashop><errors><error><message>name is required</message></error></errors></prestashop>")));
+        wireMock.stubFor(get(urlPathEqualTo("/api/products/500")).willReturn(aResponse().withStatus(500)
+                .withBody("boom")));
+
+        try { client.resource(StubProduct.class).get(403); fail(); }
+        catch (PSAuthException e) { assertEquals(403, e.getStatusCode()); }
+
+        try { client.resource(StubProduct.class).get(404); fail(); }
+        catch (PSNotFoundException e) { assertTrue(e.getMessage().contains("/api/products/404")); }
+
+        try { client.resource(StubProduct.class).get(422); fail(); }
+        catch (PSValidationException e) { assertEquals(List.of("name is required"), e.getErrors()); }
+
+        try { client.resource(StubProduct.class).get(500); fail(); }
+        catch (PSApiException e) {
+            assertEquals(500, e.getStatusCode());
+            assertEquals("boom", e.getResponseBody());
+        }
     }
 
     // ------------------------------------------------------------------

@@ -252,6 +252,29 @@ public class CodegenCliTest {
         assertEquals(List.of("manufacturers", "Evil_Resource"), names);
     }
 
+    @Test
+    public void testFetchSchemaRestoresInterruptFlag() {
+        assertInterruptRestored(() -> new SchemaFetcher(baseUrl, "KEY").fetchSchema("manufacturers"));
+    }
+
+    @Test
+    public void testDiscoverResourcesRestoresInterruptFlag() {
+        assertInterruptRestored(() -> new SchemaFetcher(baseUrl, "KEY").discoverResources());
+    }
+
+    private static void assertInterruptRestored(Runnable call) {
+        Thread.currentThread().interrupt();
+        try {
+            call.run();
+            fail("Expected RuntimeException");
+        } catch (RuntimeException e) {
+            assertTrue(e.getCause() instanceof InterruptedException);
+            assertTrue("interrupt flag must be restored", Thread.currentThread().isInterrupted());
+        } finally {
+            Thread.interrupted();
+        }
+    }
+
     private static String basicAuth(String key) {
         return "Basic " + java.util.Base64.getEncoder()
                 .encodeToString((key + ":").getBytes(StandardCharsets.UTF_8));
