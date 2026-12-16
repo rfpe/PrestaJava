@@ -73,7 +73,9 @@ public class HttpExecutor {
         try {
             String boundary = UUID.randomUUID().toString();
             byte[] fileBytes = Files.readAllBytes(imageFile.toPath());
-            String fileName = imageFile.getName();
+            // Strip characters that could break out of the quoted filename or inject
+            // extra multipart headers (quotes, backslashes, CR/LF and other control chars).
+            String fileName = imageFile.getName().replaceAll("[\"\\\\\\p{Cntrl}]", "_");
 
             String header = "--" + boundary + "\r\n"
                     + "Content-Disposition: form-data; name=\"image\"; filename=\"" + fileName + "\"\r\n"

@@ -19,14 +19,19 @@ import java.util.List;
  */
 public class UsageExamples {
 
-    static final String SHOP_URL = "http://localhost:8080";
-    static final String API_KEY  = "WWRRRXXRJSDLSTZ3751CLC4SNABIWRU4";
+    // Never hardcode the API key: read it from the environment.
+    static final String SHOP_URL = System.getenv().getOrDefault("PRESTASHOP_URL", "http://localhost:8080");
+    static final String API_KEY  = System.getenv("PRESTASHOP_API_KEY");
 
     // Language ID is shop-specific — check your PrestaShop back-office under
     // International > Languages. The value 1 is the default for this local shop.
     static final int LANG_PT = 1;
 
     public static void main(String[] args) {
+        if (API_KEY == null || API_KEY.isEmpty()) {
+            System.err.println("Set the PRESTASHOP_API_KEY environment variable.");
+            System.exit(1);
+        }
         PrestaShopClient client = PrestaShopClient.builder()
                 .baseUrl(SHOP_URL)
                 .apiKey(API_KEY)
