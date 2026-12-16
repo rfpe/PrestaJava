@@ -39,8 +39,8 @@ public class Manufacturer implements PSEntity {
         XmlHelper.writeInt(el, "id", id);
         XmlHelper.writeBoolean(el, "active", active);
         XmlHelper.writeString(el, "name", name);
-        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.toString() : null);
-        XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.toString() : null);
+        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
+        XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         XmlHelper.writeMultiLang(el, "description", description);
         XmlHelper.writeMultiLang(el, "short_description", shortDescription);
         XmlHelper.writeMultiLang(el, "meta_title", metaTitle);

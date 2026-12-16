@@ -61,7 +61,7 @@ public class OrderInvoice implements PSEntity {
         XmlHelper.writeDecimal(el, "total_wrapping_tax_incl", totalWrappingTaxIncl);
         XmlHelper.writeString(el, "shop_address", shopAddress);
         XmlHelper.writeString(el, "note", note);
-        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.toString() : null);
+        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         return el;
     }
 

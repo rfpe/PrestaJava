@@ -86,8 +86,8 @@ public class Order implements PSEntity {
         XmlHelper.writeString(el, "delivery_number", deliveryNumber);
         XmlHelper.writeString(el, "delivery_date", deliveryDate != null ? deliveryDate.toString() : null);
         XmlHelper.writeString(el, "valid", valid);
-        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.toString() : null);
-        XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.toString() : null);
+        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
+        XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         XmlHelper.writeString(el, "shipping_number", shippingNumber);
         XmlHelper.writeString(el, "note", note);
         XmlHelper.writeInt(el, "id_shop_group", idShopGroup);

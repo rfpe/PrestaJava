@@ -46,8 +46,8 @@ public class CustomerThread implements PSEntity {
         XmlHelper.writeString(el, "email", email);
         XmlHelper.writeString(el, "token", token);
         XmlHelper.writeString(el, "status", status);
-        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.toString() : null);
-        XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.toString() : null);
+        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
+        XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         return el;
     }
 

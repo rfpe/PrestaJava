@@ -27,6 +27,13 @@
             <artifactId>commons-cli</artifactId>
             <version>1.11.0</version>
         </dependency>
+        <!-- Test only: compiles generated entities against the real runtime classes -->
+        <dependency>
+            <groupId>com.esposte</groupId>
+            <artifactId>prestajava-core</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>

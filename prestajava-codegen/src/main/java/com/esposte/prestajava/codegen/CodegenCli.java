@@ -4,6 +4,7 @@ import org.apache.commons.cli.*;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -135,6 +136,9 @@ public class CodegenCli {
         } catch (IOException e) {
             System.err.println("Error reading schema file: " + e.getMessage());
             return 1;
+        } catch (UncheckedIOException e) {
+            System.err.println("Error: " + e.getMessage());
+            return 1;
         } catch (IllegalArgumentException e) {
             System.err.println("Error: " + e.getMessage());
             return 1;
@@ -172,7 +176,7 @@ public class CodegenCli {
             }
             System.out.println("Generated: " + packagePath + " (" + fields.size() + " fields)");
         } catch (IOException e) {
-            throw new RuntimeException("Failed to write " + packagePath + ": " + e.getMessage(), e);
+            throw new UncheckedIOException("Failed to write " + packagePath + ": " + e.getMessage(), e);
         }
     }
 

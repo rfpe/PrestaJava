@@ -77,10 +77,28 @@ public class FilterQueryTest {
     @Test
     public void testValueCannotInjectQueryParameters() {
         FilterQuery<StubEntity> q = new FilterQuery<>(null);
-        q.where("name", "x]&display=[passwd]&filter[id]=[1");
+        q.where("name", "x&display=full&limit=1#frag");
         String qs = q.buildQueryString();
-        assertTrue(qs.startsWith("filter[name]=[x%5D%26display%3D%5Bpasswd%5D%26filter%5Bid%5D%3D%5B1]&"));
+        assertTrue(qs.startsWith("filter[name]=[x%26display%3Dfull%26limit%3D1%23frag]&"));
         assertEquals(2, qs.split("&").length);
+    }
+
+    @Test
+    public void testValueWithBracketsRejected() {
+        // PrestaShop ignores a filter whose value contains brackets and returns everything
+        for (String bad : new String[]{"A[x]B", "x]&display=[passwd]", "[", "]"}) {
+            try {
+                new FilterQuery<StubEntity>(null).where("name", bad);
+                fail("Expected IllegalArgumentException for " + bad);
+            } catch (IllegalArgumentException expected) {
+                assertTrue(expected.getMessage().contains("returns every record"));
+            }
+        }
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testMultiLangValueWithBracketsRejected() {
+        new FilterQuery<StubEntity>(null).where("name", 1, "A[x]");
     }
 
     @Test

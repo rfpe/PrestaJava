@@ -68,7 +68,7 @@ public class StockMovement implements PSEntity {
         XmlHelper.writeString(el, "last_wa", lastWa);
         XmlHelper.writeString(el, "current_wa", currentWa);
         XmlHelper.writeString(el, "price_te", priceTe);
-        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.toString() : null);
+        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         return el;
     }
 

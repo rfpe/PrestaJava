@@ -34,8 +34,8 @@ public class TranslatedConfiguration implements PSEntity {
         Element el = doc.createElement("translated_configuration");
         XmlHelper.writeInt(el, "id", id);
         XmlHelper.writeMultiLang(el, "value", value);
-        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.toString() : null);
-        XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.toString() : null);
+        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
+        XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         XmlHelper.writeString(el, "name", name);
         XmlHelper.writeInt(el, "id_shop_group", idShopGroup);
         XmlHelper.writeInt(el, "id_shop", idShop);

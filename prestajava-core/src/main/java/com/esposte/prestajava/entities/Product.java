@@ -155,8 +155,8 @@ public class Product implements PSEntity {
         XmlHelper.writeBoolean(el, "indexed", indexed);
         XmlHelper.writeString(el, "visibility", visibility);
         XmlHelper.writeBoolean(el, "advanced_stock_management", advancedStockManagement);
-        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.toString() : null);
-        XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.toString() : null);
+        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
+        XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         XmlHelper.writeString(el, "pack_stock_type", packStockType);
         XmlHelper.writeMultiLang(el, "meta_description", metaDescription);
         XmlHelper.writeMultiLang(el, "meta_keywords", metaKeywords);

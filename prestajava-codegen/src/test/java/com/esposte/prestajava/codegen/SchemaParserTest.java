@@ -128,4 +128,81 @@ public class SchemaParserTest {
         return new SchemaParser().parse("products", schemaXml).stream()
                 .collect(Collectors.toMap(FieldDescriptor::getJavaName, f -> f));
     }
+
+    // -------------------------------------------------------------------------
+    // Edge cases
+    // -------------------------------------------------------------------------
+
+    private static String wrap(String fields) {
+        return "<prestashop><product>" + fields + "</product></prestashop>";
+    }
+
+    @Test(expected = RuntimeException.class)
+    public void testMalformedXmlThrows() {
+        new SchemaParser().parse("products", "<prestashop><product>");
+    }
+
+    @Test
+    public void testEmptyEnvelopeThrows() {
+        try {
+            new SchemaParser().parse("products", "<prestashop>  </prestashop>");
+            fail("Expected RuntimeException");
+        } catch (RuntimeException e) {
+            assertTrue(e.getMessage().contains("no entity element"));
+        }
+    }
+
+    @Test(expected = RuntimeException.class)
+    public void testDoctypeRejected() {
+        new SchemaParser().parse("products",
+                "<!DOCTYPE x [<!ENTITY e SYSTEM \"file:///etc/passwd\">]><prestashop><product><a>&e;</a></product></prestashop>");
+    }
+
+    @Test
+    public void testNumericPlaceholderElementsStripped() {
+        Map<String, FieldDescriptor> f = parseByJavaName(
+                wrap("<reference/><0 id=\"x\"><a/></0><0/>"));
+        assertEquals(1, f.size());
+        assertTrue(f.containsKey("reference"));
+    }
+
+    @Test
+    public void testAssociationsSkippedAndTextIgnored() {
+        Map<String, FieldDescriptor> f = parseByJavaName(
+                wrap("\n  <reference/>\n  <associations><categories/></associations>\n"));
+        assertEquals(1, f.size());
+    }
+
+    @Test
+    public void testJavaKeywordRenamed() {
+        Map<String, FieldDescriptor> f = parseByJavaName(wrap("<class/><new/>"));
+        assertEquals("class", f.get("psClass").getXmlName());
+        assertTrue(f.containsKey("psNew"));
+    }
+
+    @Test
+    public void testAttributeVariants() {
+        Map<String, FieldDescriptor> f = parseByJavaName(wrap(
+                "<a required=\"1\" read_only=\"1\" maxSize=\"abc\"/>"
+                + "<b required=\"TRUE\" readOnly=\"false\" notFilterable=\"true\" format=\"\"/>"));
+        assertTrue(f.get("a").isRequired());
+        assertTrue(f.get("a").isReadOnly());
+        assertEquals(-1, f.get("a").getMaxSize());
+        assertTrue(f.get("b").isRequired());
+        assertFalse(f.get("b").isReadOnly());
+        assertTrue(f.get("b").isNotFilterable());
+        assertNull(f.get("b").getFormat());
+    }
+
+    @Test
+    public void testTypeDetectionEdgeCases() {
+        Map<String, FieldDescriptor> f = parseByJavaName(wrap(
+                "<current_state/><delivery_date_time/><deliverydate/><date_upd/><address><street/></address>"));
+        assertEquals(FieldDescriptor.FieldType.INTEGER, f.get("currentState").getType());
+        assertEquals(FieldDescriptor.FieldType.LOCAL_DATE_TIME, f.get("deliveryDateTime").getType());
+        assertEquals(FieldDescriptor.FieldType.LOCAL_DATE, f.get("deliverydate").getType());
+        assertEquals(FieldDescriptor.FieldType.LOCAL_DATE_TIME, f.get("dateUpd").getType());
+        // A child element that is not <language> does not make the field multilingual
+        assertEquals(FieldDescriptor.FieldType.STRING, f.get("address").getType());
+    }
 }

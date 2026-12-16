@@ -1,0 +1,35 @@
+# Local PrestaShop for development and integration tests.
+# Use dev/shop.sh instead of calling docker compose directly: it also enables the
+# WebService API and creates the API key once the shop has installed itself.
+name: prestajava-dev
+
+services:
+  mysql:
+    image: mysql:5.7
+    environment:
+      MYSQL_ROOT_PASSWORD: admin
+    ports:
+      - "127.0.0.1:3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-padmin"]
+      interval: 5s
+      retries: 30
+
+  prestashop:
+    image: prestashop/prestashop:8.0.5
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_SERVER: mysql
+      DB_PASSWD: admin
+      DB_NAME: prestashop
+      PS_INSTALL_AUTO: 1
+      PS_ERASE_DB: 1      # drop any previous database...
+      PS_INSTALL_DB: 1    # ...and create it again before installing
+      PS_DOMAIN: localhost:8080
+      PS_FOLDER_ADMIN: adminABACATE
+      PS_LANGUAGE: en
+      PS_COUNTRY: us
+    ports:
+      - "127.0.0.1:8080:80"

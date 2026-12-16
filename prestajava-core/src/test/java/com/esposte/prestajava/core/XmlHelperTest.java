@@ -41,6 +41,10 @@ public class XmlHelperTest {
 
         XmlHelper.writeBoolean(root, "online_only", false);
         assertEquals(Boolean.FALSE, XmlHelper.readBoolean(root, "online_only"));
+
+        XmlHelper.writeBoolean(root, "on_sale", null);
+        assertNull("null must round-trip as null, not false", XmlHelper.readBoolean(root, "on_sale"));
+        assertNull(XmlHelper.readBoolean(root, "missing"));
     }
 
     @Test
