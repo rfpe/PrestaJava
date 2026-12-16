@@ -63,18 +63,18 @@ public class OrderState implements PSEntity {
     public Element toXml(Document doc) {
         Element el = doc.createElement("order_state");
         XmlHelper.writeInt(el, "id", id);
-        XmlHelper.writeString(el, "unremovable", unremovable);
-        XmlHelper.writeString(el, "delivery", delivery);
-        XmlHelper.writeString(el, "hidden", hidden);
-        XmlHelper.writeString(el, "send_email", sendEmail);
+        XmlHelper.writeString(el, "unremovable", unremovable == null || unremovable.isEmpty() ? null : unremovable);
+        XmlHelper.writeString(el, "delivery", delivery == null || delivery.isEmpty() ? null : delivery);
+        XmlHelper.writeString(el, "hidden", hidden == null || hidden.isEmpty() ? null : hidden);
+        XmlHelper.writeString(el, "send_email", sendEmail == null || sendEmail.isEmpty() ? null : sendEmail);
         XmlHelper.writeString(el, "module_name", moduleName);
-        XmlHelper.writeString(el, "invoice", invoice);
+        XmlHelper.writeString(el, "invoice", invoice == null || invoice.isEmpty() ? null : invoice);
         XmlHelper.writeString(el, "color", color);
-        XmlHelper.writeString(el, "logable", logable);
-        XmlHelper.writeString(el, "shipped", shipped);
-        XmlHelper.writeString(el, "paid", paid);
-        XmlHelper.writeString(el, "pdf_delivery", pdfDelivery);
-        XmlHelper.writeString(el, "pdf_invoice", pdfInvoice);
+        XmlHelper.writeString(el, "logable", logable == null || logable.isEmpty() ? null : logable);
+        XmlHelper.writeString(el, "shipped", shipped == null || shipped.isEmpty() ? null : shipped);
+        XmlHelper.writeString(el, "paid", paid == null || paid.isEmpty() ? null : paid);
+        XmlHelper.writeString(el, "pdf_delivery", pdfDelivery == null || pdfDelivery.isEmpty() ? null : pdfDelivery);
+        XmlHelper.writeString(el, "pdf_invoice", pdfInvoice == null || pdfInvoice.isEmpty() ? null : pdfInvoice);
         XmlHelper.writeBoolean(el, "deleted", deleted);
         XmlHelper.writeMultiLang(el, "name", name);
         XmlHelper.writeMultiLang(el, "template", template);

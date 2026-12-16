@@ -54,7 +54,7 @@ public class TaxRule implements PSEntity {
         XmlHelper.writeString(el, "zipcode_from", zipcodeFrom);
         XmlHelper.writeString(el, "zipcode_to", zipcodeTo);
         XmlHelper.writeInt(el, "id_tax", idTax);
-        XmlHelper.writeString(el, "behavior", behavior);
+        XmlHelper.writeString(el, "behavior", behavior == null || behavior.isEmpty() ? null : behavior);
         XmlHelper.writeString(el, "description", description);
         unmappedFields.appendTo(el);
         return el;

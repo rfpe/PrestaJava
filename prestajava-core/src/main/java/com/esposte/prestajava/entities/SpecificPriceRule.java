@@ -61,7 +61,7 @@ public class SpecificPriceRule implements PSEntity {
         XmlHelper.writeInt(el, "id_currency", idCurrency);
         XmlHelper.writeInt(el, "id_group", idGroup);
         XmlHelper.writeString(el, "name", name);
-        XmlHelper.writeString(el, "from_quantity", fromQuantity);
+        XmlHelper.writeString(el, "from_quantity", fromQuantity == null || fromQuantity.isEmpty() ? null : fromQuantity);
         XmlHelper.writeDecimal(el, "price", price);
         XmlHelper.writeDecimal(el, "reduction", reduction);
         XmlHelper.writeDecimal(el, "reduction_tax", reductionTax);

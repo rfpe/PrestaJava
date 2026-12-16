@@ -69,8 +69,8 @@ public class OrderInvoice implements PSEntity {
         Element el = doc.createElement("order_invoice");
         XmlHelper.writeInt(el, "id", id);
         XmlHelper.writeInt(el, "id_order", idOrder);
-        XmlHelper.writeString(el, "number", number);
-        XmlHelper.writeString(el, "delivery_number", deliveryNumber);
+        XmlHelper.writeString(el, "number", number == null || number.isEmpty() ? null : number);
+        XmlHelper.writeString(el, "delivery_number", deliveryNumber == null || deliveryNumber.isEmpty() ? null : deliveryNumber);
         XmlHelper.writeString(el, "delivery_date", deliveryDate != null ? deliveryDate.toString() : null);
         XmlHelper.writeString(el, "total_discount_tax_excl", totalDiscountTaxExcl);
         XmlHelper.writeString(el, "total_discount_tax_incl", totalDiscountTaxIncl);

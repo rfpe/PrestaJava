@@ -1,5 +1,6 @@
 package com.esposte.prestajava.entities;
 
+import com.esposte.prestajava.core.MultiLangField;
 import com.esposte.prestajava.core.PSEntity;
 import com.esposte.prestajava.core.UnmappedFields;
 import com.esposte.prestajava.core.XmlHelper;
@@ -30,6 +31,8 @@ public class Combination implements PSEntity {
     private Boolean lowStockAlert;
     private String defaultOn;
     private java.time.LocalDate availableDate;
+    private MultiLangField availableNow;
+    private MultiLangField availableLater;
 
     private static final java.util.Set<String> MAPPED_FIELDS = java.util.Set.of(
             "id",
@@ -49,7 +52,9 @@ public class Combination implements PSEntity {
             "low_stock_threshold",
             "low_stock_alert",
             "default_on",
-            "available_date");
+            "available_date",
+            "available_now",
+            "available_later");
 
     private UnmappedFields unmappedFields = UnmappedFields.empty();
 
@@ -75,14 +80,16 @@ public class Combination implements PSEntity {
         XmlHelper.writeString(el, "supplier_reference", supplierReference);
         XmlHelper.writeDecimal(el, "wholesale_price", wholesalePrice);
         XmlHelper.writeDecimal(el, "price", price);
-        XmlHelper.writeString(el, "ecotax", ecotax);
+        XmlHelper.writeString(el, "ecotax", ecotax == null || ecotax.isEmpty() ? null : ecotax);
         XmlHelper.writeDecimal(el, "weight", weight);
-        XmlHelper.writeString(el, "unit_price_impact", unitPriceImpact);
-        XmlHelper.writeString(el, "minimal_quantity", minimalQuantity);
-        XmlHelper.writeString(el, "low_stock_threshold", lowStockThreshold);
+        XmlHelper.writeString(el, "unit_price_impact", unitPriceImpact == null || unitPriceImpact.isEmpty() ? null : unitPriceImpact);
+        XmlHelper.writeString(el, "minimal_quantity", minimalQuantity == null || minimalQuantity.isEmpty() ? null : minimalQuantity);
+        XmlHelper.writeString(el, "low_stock_threshold", lowStockThreshold == null || lowStockThreshold.isEmpty() ? null : lowStockThreshold);
         XmlHelper.writeBoolean(el, "low_stock_alert", lowStockAlert);
-        XmlHelper.writeString(el, "default_on", defaultOn);
+        XmlHelper.writeString(el, "default_on", defaultOn == null || defaultOn.isEmpty() ? null : defaultOn);
         XmlHelper.writeString(el, "available_date", availableDate != null ? availableDate.toString() : null);
+        XmlHelper.writeMultiLang(el, "available_now", availableNow);
+        XmlHelper.writeMultiLang(el, "available_later", availableLater);
         unmappedFields.appendTo(el);
         return el;
     }
@@ -107,6 +114,8 @@ public class Combination implements PSEntity {
         this.lowStockAlert = XmlHelper.readBoolean(el, "low_stock_alert");
         this.defaultOn = XmlHelper.readString(el, "default_on");
         { String _v = XmlHelper.readString(el, "available_date"); this.availableDate = (_v != null && !_v.isEmpty() && !_v.startsWith("0000")) ? java.time.LocalDate.parse(_v) : null; }
+        this.availableNow = XmlHelper.readMultiLang(el, "available_now");
+        this.availableLater = XmlHelper.readMultiLang(el, "available_later");
         this.unmappedFields = UnmappedFields.capture(el, MAPPED_FIELDS);
     }
 
@@ -192,5 +201,13 @@ public class Combination implements PSEntity {
     public java.time.LocalDate getAvailableDate() { return availableDate; }
 
     public void setAvailableDate(java.time.LocalDate availableDate) { this.availableDate = availableDate; }
+
+    public MultiLangField getAvailableNow() { return availableNow; }
+
+    public void setAvailableNow(MultiLangField availableNow) { this.availableNow = availableNow; }
+
+    public MultiLangField getAvailableLater() { return availableLater; }
+
+    public void setAvailableLater(MultiLangField availableLater) { this.availableLater = availableLater; }
 
 }

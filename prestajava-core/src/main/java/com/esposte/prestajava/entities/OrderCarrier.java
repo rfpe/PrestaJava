@@ -52,8 +52,8 @@ public class OrderCarrier implements PSEntity {
         XmlHelper.writeInt(el, "id_carrier", idCarrier);
         XmlHelper.writeInt(el, "id_order_invoice", idOrderInvoice);
         XmlHelper.writeDecimal(el, "weight", weight);
-        XmlHelper.writeString(el, "shipping_cost_tax_excl", shippingCostTaxExcl);
-        XmlHelper.writeString(el, "shipping_cost_tax_incl", shippingCostTaxIncl);
+        XmlHelper.writeString(el, "shipping_cost_tax_excl", shippingCostTaxExcl == null || shippingCostTaxExcl.isEmpty() ? null : shippingCostTaxExcl);
+        XmlHelper.writeString(el, "shipping_cost_tax_incl", shippingCostTaxIncl == null || shippingCostTaxIncl.isEmpty() ? null : shippingCostTaxIncl);
         XmlHelper.writeString(el, "tracking_number", trackingNumber);
         XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         unmappedFields.appendTo(el);

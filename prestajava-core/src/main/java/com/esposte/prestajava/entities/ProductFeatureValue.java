@@ -40,7 +40,7 @@ public class ProductFeatureValue implements PSEntity {
         Element el = doc.createElement("product_feature_value");
         XmlHelper.writeInt(el, "id", id);
         XmlHelper.writeInt(el, "id_feature", idFeature);
-        XmlHelper.writeString(el, "custom", custom);
+        XmlHelper.writeString(el, "custom", custom == null || custom.isEmpty() ? null : custom);
         XmlHelper.writeMultiLang(el, "value", value);
         unmappedFields.appendTo(el);
         return el;

@@ -47,11 +47,11 @@ public class SupplyOrderState implements PSEntity {
     public Element toXml(Document doc) {
         Element el = doc.createElement("supply_order_state");
         XmlHelper.writeInt(el, "id", id);
-        XmlHelper.writeString(el, "delivery_note", deliveryNote);
-        XmlHelper.writeString(el, "editable", editable);
-        XmlHelper.writeString(el, "receipt_state", receiptState);
-        XmlHelper.writeString(el, "pending_receipt", pendingReceipt);
-        XmlHelper.writeString(el, "enclosed", enclosed);
+        XmlHelper.writeString(el, "delivery_note", deliveryNote == null || deliveryNote.isEmpty() ? null : deliveryNote);
+        XmlHelper.writeString(el, "editable", editable == null || editable.isEmpty() ? null : editable);
+        XmlHelper.writeString(el, "receipt_state", receiptState == null || receiptState.isEmpty() ? null : receiptState);
+        XmlHelper.writeString(el, "pending_receipt", pendingReceipt == null || pendingReceipt.isEmpty() ? null : pendingReceipt);
+        XmlHelper.writeString(el, "enclosed", enclosed == null || enclosed.isEmpty() ? null : enclosed);
         XmlHelper.writeString(el, "color", color);
         XmlHelper.writeMultiLang(el, "name", name);
         unmappedFields.appendTo(el);

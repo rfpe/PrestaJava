@@ -64,9 +64,9 @@ public class Stock implements PSEntity {
         XmlHelper.writeString(el, "isbn", isbn);
         XmlHelper.writeString(el, "upc", upc);
         XmlHelper.writeString(el, "mpn", mpn);
-        XmlHelper.writeString(el, "physical_quantity", physicalQuantity);
-        XmlHelper.writeString(el, "usable_quantity", usableQuantity);
-        XmlHelper.writeString(el, "price_te", priceTe);
+        XmlHelper.writeString(el, "physical_quantity", physicalQuantity == null || physicalQuantity.isEmpty() ? null : physicalQuantity);
+        XmlHelper.writeString(el, "usable_quantity", usableQuantity == null || usableQuantity.isEmpty() ? null : usableQuantity);
+        XmlHelper.writeString(el, "price_te", priceTe == null || priceTe.isEmpty() ? null : priceTe);
         unmappedFields.appendTo(el);
         return el;
     }

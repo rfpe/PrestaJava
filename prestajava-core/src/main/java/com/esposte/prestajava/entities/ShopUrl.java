@@ -48,7 +48,7 @@ public class ShopUrl implements PSEntity {
         XmlHelper.writeInt(el, "id", id);
         XmlHelper.writeInt(el, "id_shop", idShop);
         XmlHelper.writeBoolean(el, "active", active);
-        XmlHelper.writeString(el, "main", main);
+        XmlHelper.writeString(el, "main", main == null || main.isEmpty() ? null : main);
         XmlHelper.writeString(el, "domain", domain);
         XmlHelper.writeString(el, "domain_ssl", domainSsl);
         XmlHelper.writeString(el, "physical_uri", physicalUri);

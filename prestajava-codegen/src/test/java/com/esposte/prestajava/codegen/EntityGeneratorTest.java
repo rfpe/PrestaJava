@@ -162,6 +162,25 @@ public class EntityGeneratorTest {
     }
 
     @Test
+    public void testProductNewIsNeverWritten() {
+        String src = new EntityGenerator().generate("p", "products", Arrays.asList(
+                new FieldDescriptor("new", "psNew", FieldDescriptor.FieldType.STRING, false)));
+        assertTrue(src.contains("XmlHelper.readString(el, \"new\")"));
+        assertFalse(src.contains("XmlHelper.writeString(el, \"new\""));
+    }
+
+    @Test
+    public void testEmptyStringNotWrittenOnlyForNumericFormats() {
+        String src = new EntityGenerator().generate("p", "combinations", Arrays.asList(
+                new FieldDescriptor("low_stock_threshold", "lowStockThreshold", FieldDescriptor.FieldType.STRING,
+                        false, false, false, -1, "isInt"),
+                new FieldDescriptor("reference", "reference", FieldDescriptor.FieldType.STRING,
+                        false, false, false, 64, "isReference")));
+        assertTrue(src.contains("XmlHelper.writeString(el, \"low_stock_threshold\", lowStockThreshold == null || lowStockThreshold.isEmpty() ? null : lowStockThreshold);"));
+        assertTrue(src.contains("XmlHelper.writeString(el, \"reference\", reference);"));
+    }
+
+    @Test
     public void testDateTimeWrittenInPrestaShopFormat() {
         String src = new EntityGenerator().generate("p", "products", Arrays.asList(
                 new FieldDescriptor("date_upd", "dateUpd", FieldDescriptor.FieldType.LOCAL_DATE_TIME, false)));

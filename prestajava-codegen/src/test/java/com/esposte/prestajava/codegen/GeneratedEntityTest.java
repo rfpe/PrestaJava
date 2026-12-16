@@ -51,6 +51,8 @@ public class GeneratedEntityTest {
             + "<date_upd/>"                               // LOCAL_DATE_TIME, written
             + "<name required=\"true\"><language id=\"1\"/></name>"
             + "<position_in_category/>"                   // read, never written (PrestaShop bug)
+            + "<new/>"                                    // read, never written (computed)
+            + "<low_stock_threshold format=\"isInt\"/>"     // STRING with a numeric format
             + "<associations><categories><category><id/></category></categories></associations>"
             + "</product></prestashop>";
 
@@ -279,6 +281,22 @@ public class GeneratedEntityTest {
         assertFalse("xlink attributes are rejected by PrestaShop in requests", xml.contains("xlink"));
         assertNull("associations are not sent (PrestaShop keeps them)", XmlHelper.firstChild(el, "associations"));
         assertNull("position_in_category is never sent", XmlHelper.firstChild(el, "position_in_category"));
+    }
+
+    @Test
+    public void testEmptyNumericStringIsNotSent() throws Exception {
+        PSEntity p = newProduct();
+        p.fromXml(XmlHelper.parse("<product><id>7</id><new></new><low_stock_threshold></low_stock_threshold>"
+                + "<reference></reference></product>").getDocumentElement());
+        assertEquals("", call(p, "getLowStockThreshold"));
+
+        Element el = p.toXml(XmlHelper.newDocument());
+        assertNull("an empty element would be stored as 0", XmlHelper.firstChild(el, "low_stock_threshold"));
+        assertEquals("an empty text field is still sent", "", XmlHelper.readString(el, "reference"));
+        assertNull("new is never sent", XmlHelper.firstChild(el, "new"));
+
+        call(p, "setLowStockThreshold", "5");
+        assertEquals("5", XmlHelper.readString(p.toXml(XmlHelper.newDocument()), "low_stock_threshold"));
     }
 
     @Test

@@ -48,9 +48,9 @@ public class ShopGroup implements PSEntity {
         XmlHelper.writeInt(el, "id", id);
         XmlHelper.writeString(el, "name", name);
         XmlHelper.writeString(el, "color", color);
-        XmlHelper.writeString(el, "share_customer", shareCustomer);
-        XmlHelper.writeString(el, "share_order", shareOrder);
-        XmlHelper.writeString(el, "share_stock", shareStock);
+        XmlHelper.writeString(el, "share_customer", shareCustomer == null || shareCustomer.isEmpty() ? null : shareCustomer);
+        XmlHelper.writeString(el, "share_order", shareOrder == null || shareOrder.isEmpty() ? null : shareOrder);
+        XmlHelper.writeString(el, "share_stock", shareStock == null || shareStock.isEmpty() ? null : shareStock);
         XmlHelper.writeBoolean(el, "active", active);
         XmlHelper.writeBoolean(el, "deleted", deleted);
         unmappedFields.appendTo(el);

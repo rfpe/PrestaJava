@@ -39,8 +39,8 @@ public class WeightRange implements PSEntity {
         Element el = doc.createElement("weight_range");
         XmlHelper.writeInt(el, "id", id);
         XmlHelper.writeInt(el, "id_carrier", idCarrier);
-        XmlHelper.writeString(el, "delimiter1", delimiter1);
-        XmlHelper.writeString(el, "delimiter2", delimiter2);
+        XmlHelper.writeString(el, "delimiter1", delimiter1 == null || delimiter1.isEmpty() ? null : delimiter1);
+        XmlHelper.writeString(el, "delimiter2", delimiter2 == null || delimiter2.isEmpty() ? null : delimiter2);
         unmappedFields.appendTo(el);
         return el;
     }

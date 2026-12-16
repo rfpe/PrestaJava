@@ -47,7 +47,7 @@ public class Attachment implements PSEntity {
         XmlHelper.writeInt(el, "id", id);
         XmlHelper.writeString(el, "file", file);
         XmlHelper.writeString(el, "file_name", fileName);
-        XmlHelper.writeString(el, "file_size", fileSize);
+        XmlHelper.writeString(el, "file_size", fileSize == null || fileSize.isEmpty() ? null : fileSize);
         XmlHelper.writeString(el, "mime", mime);
         XmlHelper.writeMultiLang(el, "name", name);
         XmlHelper.writeMultiLang(el, "description", description);

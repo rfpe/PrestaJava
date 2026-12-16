@@ -52,10 +52,10 @@ public class Customization implements PSEntity {
         XmlHelper.writeInt(el, "id_cart", idCart);
         XmlHelper.writeInt(el, "id_product", idProduct);
         XmlHelper.writeInt(el, "id_product_attribute", idProductAttribute);
-        XmlHelper.writeString(el, "quantity", quantity);
-        XmlHelper.writeString(el, "quantity_refunded", quantityRefunded);
-        XmlHelper.writeString(el, "quantity_returned", quantityReturned);
-        XmlHelper.writeString(el, "in_cart", inCart);
+        XmlHelper.writeString(el, "quantity", quantity == null || quantity.isEmpty() ? null : quantity);
+        XmlHelper.writeString(el, "quantity_refunded", quantityRefunded == null || quantityRefunded.isEmpty() ? null : quantityRefunded);
+        XmlHelper.writeString(el, "quantity_returned", quantityReturned == null || quantityReturned.isEmpty() ? null : quantityReturned);
+        XmlHelper.writeString(el, "in_cart", inCart == null || inCart.isEmpty() ? null : inCart);
         unmappedFields.appendTo(el);
         return el;
     }
