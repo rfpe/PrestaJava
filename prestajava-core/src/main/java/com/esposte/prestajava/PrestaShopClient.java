@@ -24,7 +24,7 @@ import java.io.File;
  * // Fluent filter
  * List<Product> results = client.resource(Product.class)
  *     .filter()
- *     .where("name", "%Apple%")
+ *     .where("active", 1)
  *     .display("full")
  *     .limit(10)
  *     .fetch();
