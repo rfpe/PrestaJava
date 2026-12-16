@@ -211,7 +211,8 @@ public class GeneratedEntityTest {
 
     @Test
     public void testValidatePassesForValidEntity() throws Exception {
-        call(validProduct(), "validate");
+        // validate() is void and throws on failure: reaching the assertion means it passed
+        assertNull(call(validProduct(), "validate"));
     }
 
     @Test
