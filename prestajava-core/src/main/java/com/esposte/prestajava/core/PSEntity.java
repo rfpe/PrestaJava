@@ -5,7 +5,8 @@ import org.w3c.dom.Element;
 
 /**
  * Contract implemented by all generated (and manual) PrestaShop entity classes.
- * Tested against PrestaShop 8.x WebService API; not yet validated on PrestaShop 9.
+ * Validated against the PrestaShop 8.x WebService API (8.0.5 and 8.2.9); 1.7 and 9 are not yet
+ * supported, see docs/compatibility.md.
  * XML serialization is generated directly into each entity to avoid any XML framework dependency.
  */
 public interface PSEntity {

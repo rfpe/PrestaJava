@@ -13,7 +13,7 @@
     <artifactId>prestajava-core</artifactId>
     <packaging>jar</packaging>
     <name>PrestaJava Core</name>
-    <description>Zero-dependency Java client library for the PrestaShop 8.x WebService REST API (not yet validated on PrestaShop 9)</description>
+    <description>Zero-dependency Java client library for the PrestaShop 8.x WebService REST API (validated on 8.0.5 and 8.2.9)</description>
 
     <!-- No runtime dependencies: HTTP via java.net.http.HttpClient (Java 11+),
          XML via javax.xml.parsers (built-in DOM). -->

@@ -8,7 +8,8 @@ import java.io.File;
 
 /**
  * Entry point for the PrestaJava client library.
- * Tested against PrestaShop 8.x WebService API; not yet validated on PrestaShop 9.
+ * Validated against the PrestaShop 8.x WebService API (8.0.5 and 8.2.9); 1.7 and 9 are not yet
+ * supported, see docs/compatibility.md.
  *
  * <pre>{@code
  * PrestaShopClient client = PrestaShopClient.builder()
