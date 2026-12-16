@@ -55,8 +55,8 @@ public class Store implements PSEntity {
         XmlHelper.writeString(el, "fax", fax);
         XmlHelper.writeString(el, "email", email);
         XmlHelper.writeBoolean(el, "active", active);
-        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.toString() : null);
-        XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.toString() : null);
+        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
+        XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         XmlHelper.writeMultiLang(el, "name", name);
         XmlHelper.writeMultiLang(el, "address1", address1);
         XmlHelper.writeMultiLang(el, "address2", address2);

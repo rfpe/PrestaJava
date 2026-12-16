@@ -84,8 +84,8 @@ public class Customer implements PSEntity {
         XmlHelper.writeString(el, "is_guest", isGuest);
         XmlHelper.writeInt(el, "id_shop", idShop);
         XmlHelper.writeInt(el, "id_shop_group", idShopGroup);
-        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.toString() : null);
-        XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.toString() : null);
+        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
+        XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         XmlHelper.writeString(el, "reset_password_token", resetPasswordToken);
         XmlHelper.writeString(el, "reset_password_validity", resetPasswordValidity);
         return el;

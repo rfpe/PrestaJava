@@ -107,7 +107,8 @@ public final class XmlHelper {
 
     public static Boolean readBoolean(Element parent, String tagName) {
         String text = readString(parent, tagName);
-        if (text == null) return null;
+        // Empty element = unset, consistent with readInt/readDecimal (and with writeBoolean(null))
+        if (text == null || text.isEmpty()) return null;
         return "1".equals(text) || "true".equalsIgnoreCase(text);
     }
 

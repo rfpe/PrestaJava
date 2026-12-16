@@ -30,7 +30,10 @@ public class EntityGenerator {
         StringBuilder sb = new StringBuilder();
 
         sb.append("package ").append(targetPackage).append(";\n\n");
-        sb.append("import com.esposte.prestajava.core.MultiLangField;\n");
+        boolean usesMultiLang = fields.stream().anyMatch(f -> f.getType() == FieldDescriptor.FieldType.MULTI_LANG);
+        if (usesMultiLang) {
+            sb.append("import com.esposte.prestajava.core.MultiLangField;\n");
+        }
         sb.append("import com.esposte.prestajava.core.PSEntity;\n");
         sb.append("import com.esposte.prestajava.core.XmlHelper;\n");
         sb.append("import org.w3c.dom.Document;\n");
@@ -123,8 +126,14 @@ public class EntityGenerator {
                 sb.append("        XmlHelper.writeMultiLang(el, \"").append(xmlName).append("\", ").append(javaName).append(");\n");
                 break;
             case LOCAL_DATE:
-            case LOCAL_DATE_TIME:
+                // LocalDate.toString() is ISO yyyy-MM-dd, which is what PrestaShop expects
                 sb.append("        XmlHelper.writeString(el, \"").append(xmlName).append("\", ").append(javaName).append(" != null ? ").append(javaName).append(".toString() : null);\n");
+                break;
+            case LOCAL_DATE_TIME:
+                // LocalDateTime.toString() gives "2024-01-15T10:30" (T separator, seconds dropped when 0);
+                // PrestaShop uses "yyyy-MM-dd HH:mm:ss"
+                sb.append("        XmlHelper.writeString(el, \"").append(xmlName).append("\", ").append(javaName).append(" != null ? ").append(javaName)
+                  .append(".format(java.time.format.DateTimeFormatter.ofPattern(\"yyyy-MM-dd HH:mm:ss\")) : null);\n");
                 break;
             default:
                 sb.append("        XmlHelper.writeString(el, \"").append(xmlName).append("\", ").append(javaName).append(");\n");

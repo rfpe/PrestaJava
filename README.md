@@ -134,7 +134,7 @@ List<Product> slim = client.resource(Product.class)
     .fetch();
 ```
 
-Filter values are URL-encoded for you, so they can contain spaces, `&` or `]`. Field names (in `where`, `display` and `sortBy`) may only contain letters, digits and `_`; anything else throws `IllegalArgumentException`.
+Filter values are URL-encoded for you, so they can contain spaces, `&` or `+`. They cannot contain `[` or `]`: PrestaShop cannot escape them and silently ignores such a filter, returning every record, so `where()` rejects them with `IllegalArgumentException`. Field names (in `where`, `display` and `sortBy`) may only contain letters, digits and `_`; anything else throws `IllegalArgumentException`.
 
 ---
 
@@ -270,32 +270,12 @@ Re-run codegen whenever the PrestaShop schema changes (e.g. after adding a custo
 
 ## Local Development Environment
 
-The commands below spin up a self-contained PrestaShop 8.0.5 + MySQL 5.7 stack using Docker. The shop installs itself on first boot (~2 minutes).
+`dev/shop.sh` starts a self-contained PrestaShop 8.0.5 + MySQL 5.7 stack with Docker Compose, then enables the WebService API and creates an API key with full permissions, with no back-office steps needed.
 
 ```bash
-# 1. Shared network
-docker network create prestashop-net
-
-# 2. MySQL 5.7
-docker run -d \
-  --name prestashop-mysql \
-  --network prestashop-net \
-  -e MYSQL_ROOT_PASSWORD=admin \
-  -p 3307:3306 \
-  mysql:5.7
-
-# 3. PrestaShop 8.0
-docker run -d \
-  --name prestashop-app \
-  --network prestashop-net \
-  -e DB_SERVER=prestashop-mysql \
-  -e PS_INSTALL_AUTO=1 \
-  -e PS_ERASE_DB=1 \
-  -e PS_INSTALL_DB=1 \
-  -e PS_DOMAIN=localhost:8080 \
-  -e PS_FOLDER_ADMIN=adminABACATE \
-  -p 8080:80 \
-  prestashop/prestashop:8.0
+dev/shop.sh up       # first run installs the shop (~2-4 minutes)
+dev/shop.sh status   # GET /api/ with the dev key
+dev/shop.sh down     # stop and delete everything, including the database
 ```
 
 ### Access
@@ -306,32 +286,21 @@ docker run -d \
 | Admin panel | http://localhost:8080/adminABACATE |
 | Admin e-mail | `demo@prestashop.com` |
 | Admin password | `prestashop_demo` |
-| WebService API key | `WWRRRXXRJSDLSTZ3751CLC4SNABIWRU4` |
-| MySQL host (from host) | `localhost:3307` |
-| MySQL credentials | `root` / `admin` |
+| WebService API key | `WWRRRXXRJSDLSTZ3751CLC4SNABIWRU4` (override with `PRESTASHOP_API_KEY`) |
+| MySQL (from host) | `127.0.0.1:3307`, `root` / `admin` |
 
-> The API key above is for the local dev shop only. Generate a new key in **Back-office → Advanced Parameters → Webservice** before using any other environment.
+> These credentials are for the local dev shop only, which listens on 127.0.0.1. Generate a new key in **Back-office → Advanced Parameters → Webservice** for any other environment.
 
-### Enable the WebService API
+### Integration tests
 
-1. Log in to the admin panel.
-2. Go to **Advanced Parameters → Webservice**.
-3. Set *Enable PrestaShop's webservice* to **Yes**.
-4. Add a key with the permissions you need (or full access for development).
-
-### Lifecycle
+`LiveShopTest` runs against a real shop and is skipped unless `PRESTASHOP_IT_URL` is set:
 
 ```bash
-# Stop
-docker stop prestashop-app prestashop-mysql
-
-# Restart (MySQL must start first)
-docker start prestashop-mysql prestashop-app
-
-# Tear down completely
-docker rm -f prestashop-app prestashop-mysql
-docker network rm prestashop-net
+dev/shop.sh up
+PRESTASHOP_IT_URL=http://localhost:8080 mvn test -pl prestajava-core -Dtest=LiveShopTest
 ```
+
+The tests create and delete their own manufacturers. On demo data they only perform reads and unchanged updates.
 
 ---
 
@@ -340,6 +309,7 @@ docker network rm prestashop-net
 These are quirks of the PrestaShop 8.0.5 WebService API that affect this client:
 
 - **`%` wildcard in filters** — PrestaShop sanitizes `%` from filter values before the SQL query, so `filter[reference]=[demo%]` returns no results. Use exact values or integer field filters instead.
+- **Brackets in filter values** — `filter[name]=[A[x]B]` is not an error: PrestaShop ignores the filter and returns every record. `FilterQuery` rejects such values.
 - **Sort on `date_add` for orders** — `sort=[date_add_DESC]` returns HTTP 500 on the orders endpoint. Use `sort=[id_DESC]` as a workaround.
 - **`search` resource** — Returns HTTP 400 on the blank-schema endpoint. It is not a standard CRUD resource and cannot be used with this client.
 - **Multilingual field filters** — To filter on a translatable field use the per-language syntax `filter[name][LANG_ID]=[value]` (`.where("name", langId, value)`). Plain `filter[name]=[value]` is not supported.

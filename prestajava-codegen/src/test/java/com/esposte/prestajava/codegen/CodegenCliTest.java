@@ -30,9 +30,9 @@ public class CodegenCliTest {
             + "</manufacturer></prestashop>";
 
     private static final String API_LISTING = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
-            + "<prestashop><api shopName=\"test\">"
-            + "<manufacturers/>"
-            + "<Evil_Resource/>"
+            + "<prestashop><api shopName=\"test\">\n  "
+            + "<manufacturers/>\n  "
+            + "<Evil_Resource/>\n"
             + "</api></prestashop>";
 
     @Rule
@@ -64,8 +64,21 @@ public class CodegenCliTest {
                 out.write(bytes);
             }
         });
+        serve("/broken/api/", 500, "");
+        serve("/notxml/api/", 200, "this is not xml");
+        serve("/noapi/api/", 200, "<prestashop><errors/></prestashop>");
         server.start();
         baseUrl = "http://127.0.0.1:" + server.getAddress().getPort();
+    }
+
+    private void serve(String context, int status, String body) {
+        server.createContext(context, exchange -> {
+            byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(status, bytes.length == 0 ? -1 : bytes.length);
+            try (OutputStream out = exchange.getResponseBody()) {
+                out.write(bytes);
+            }
+        });
     }
 
     @After
@@ -272,6 +285,56 @@ public class CodegenCliTest {
             assertTrue("interrupt flag must be restored", Thread.currentThread().isInterrupted());
         } finally {
             Thread.interrupted();
+        }
+    }
+
+    @Test
+    public void testUrlWithoutAnyKeyFails() {
+        assertEquals(1, CodegenCli.run(new String[]{"--url", baseUrl, "--resource", "manufacturers",
+                "--package", "com.test"}, null));
+        assertTrue(authHeaders.isEmpty());
+    }
+
+    @Test
+    public void testWriteFailureReturnsError() throws IOException {
+        File schema = tmp.newFile("manufacturer.xml");
+        Files.write(schema.toPath(), MANUFACTURER_SCHEMA.getBytes(StandardCharsets.UTF_8));
+        File notADirectory = tmp.newFile("out"); // a file where the output directory should be
+
+        int code = CodegenCli.run(new String[]{"--schema", schema.getPath(), "--resource", "manufacturers",
+                "--package", "com.test", "--output", notADirectory.getPath()}, null);
+
+        assertEquals(1, code);
+    }
+
+    @Test
+    public void testDiscoverResourcesHttpError() {
+        assertDiscoveryFails(baseUrl + "/broken", "HTTP 500");
+    }
+
+    @Test
+    public void testDiscoverResourcesInvalidXml() {
+        assertDiscoveryFails(baseUrl + "/notxml", "Failed to parse resource list");
+    }
+
+    @Test
+    public void testDiscoverResourcesConnectionError() {
+        String url = baseUrl;
+        server.stop(0);
+        assertDiscoveryFails(url, "Resource discovery failed");
+    }
+
+    @Test
+    public void testDiscoverResourcesWithoutApiElementIsEmpty() {
+        assertTrue(new SchemaFetcher(baseUrl + "/noapi", "KEY").discoverResources().isEmpty());
+    }
+
+    private static void assertDiscoveryFails(String url, String expectedMessage) {
+        try {
+            new SchemaFetcher(url, "KEY").discoverResources();
+            fail("Expected RuntimeException");
+        } catch (RuntimeException e) {
+            assertTrue(e.getMessage(), e.getMessage().contains(expectedMessage));
         }
     }
 

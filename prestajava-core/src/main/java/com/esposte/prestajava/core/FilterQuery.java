@@ -48,12 +48,17 @@ public class FilterQuery<T extends PSEntity> {
     /**
      * Adds a filter condition. Value is matched with PrestaShop's {@code filter[field]=[value]} syntax.
      * <p>
+     * Values cannot contain {@code [} or {@code ]}: PrestaShop has no way to escape them and,
+     * instead of failing, ignores the whole filter and returns every record. Such values are
+     * rejected with {@link IllegalArgumentException}.
+     * </p>
+     * <p>
      * Note: {@code %} wildcards do not work — PrestaShop sanitizes {@code %} from filter values before
      * the SQL query, so patterns like {@code filter[name]=[apple%]} return no results. Use exact values instead.
      * </p>
      */
     public FilterQuery<T> where(String field, Object value) {
-        filters.add(new String[]{requireFieldName(field), String.valueOf(value)});
+        filters.add(new String[]{requireFieldName(field), requireFilterValue(value)});
         return this;
     }
 
@@ -65,7 +70,7 @@ public class FilterQuery<T extends PSEntity> {
         if (langId <= 0) {
             throw new IllegalArgumentException("langId must be positive, got " + langId);
         }
-        filters.add(new String[]{requireFieldName(field) + "][" + langId, String.valueOf(value)});
+        filters.add(new String[]{requireFieldName(field) + "][" + langId, requireFilterValue(value)});
         return this;
     }
 
@@ -134,6 +139,15 @@ public class FilterQuery<T extends PSEntity> {
         }
 
         return parts.stream().collect(Collectors.joining("&"));
+    }
+
+    private static String requireFilterValue(Object value) {
+        String text = String.valueOf(value);
+        if (text.indexOf('[') >= 0 || text.indexOf(']') >= 0) {
+            throw new IllegalArgumentException("Filter values cannot contain '[' or ']': PrestaShop "
+                    + "ignores such a filter and returns every record. Value: '" + text + "'");
+        }
+        return text;
     }
 
     private static String requireFieldName(String field) {

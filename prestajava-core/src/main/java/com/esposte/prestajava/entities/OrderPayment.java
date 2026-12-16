@@ -47,7 +47,7 @@ public class OrderPayment implements PSEntity {
         XmlHelper.writeString(el, "card_brand", cardBrand);
         XmlHelper.writeString(el, "card_expiration", cardExpiration);
         XmlHelper.writeString(el, "card_holder", cardHolder);
-        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.toString() : null);
+        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         return el;
     }
 

@@ -41,7 +41,7 @@ public class OrderCarrier implements PSEntity {
         XmlHelper.writeString(el, "shipping_cost_tax_excl", shippingCostTaxExcl);
         XmlHelper.writeString(el, "shipping_cost_tax_incl", shippingCostTaxIncl);
         XmlHelper.writeString(el, "tracking_number", trackingNumber);
-        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.toString() : null);
+        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         return el;
     }
 

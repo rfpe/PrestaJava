@@ -39,7 +39,7 @@ public class Message implements PSEntity {
         XmlHelper.writeInt(el, "id_employee", idEmployee);
         XmlHelper.writeString(el, "message", message);
         XmlHelper.writeString(el, "private", psPrivate);
-        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.toString() : null);
+        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         return el;
     }
 

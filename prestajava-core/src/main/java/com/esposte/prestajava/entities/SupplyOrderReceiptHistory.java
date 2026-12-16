@@ -39,7 +39,7 @@ public class SupplyOrderReceiptHistory implements PSEntity {
         XmlHelper.writeString(el, "employee_firstname", employeeFirstname);
         XmlHelper.writeString(el, "employee_lastname", employeeLastname);
         XmlHelper.writeString(el, "quantity", quantity);
-        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.toString() : null);
+        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         return el;
     }
 

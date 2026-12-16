@@ -108,4 +108,56 @@ public class EntityGeneratorTest {
         );
         return new EntityGenerator().generate("com.example.entities", "products", fields);
     }
+
+    // -------------------------------------------------------------------------
+    // Edge cases
+    // -------------------------------------------------------------------------
+
+    @Test
+    public void testIdDeclaredWhenSchemaHasNoIdField() {
+        String src = new EntityGenerator().generate("p", "tags",
+                Arrays.asList(new FieldDescriptor("name", "name", FieldDescriptor.FieldType.STRING, false)));
+        assertTrue(src.contains("private Integer id;"));
+        assertTrue(src.contains("public class Tag implements PSEntity"));
+    }
+
+    @Test
+    public void testValidateWithoutConstraintsHasComment() {
+        String src = new EntityGenerator().generate("p", "tags",
+                Arrays.asList(new FieldDescriptor("name", "name", FieldDescriptor.FieldType.STRING, false)));
+        assertTrue(src.contains("// no required fields or size constraints defined for this resource"));
+    }
+
+    @Test
+    public void testMultiLangImportOnlyWhenUsed() {
+        String plain = new EntityGenerator().generate("p", "tags",
+                Arrays.asList(new FieldDescriptor("name", "name", FieldDescriptor.FieldType.STRING, false)));
+        assertFalse(plain.contains("import com.esposte.prestajava.core.MultiLangField;"));
+        String multi = new EntityGenerator().generate("p", "tags",
+                Arrays.asList(new FieldDescriptor("name", "name", FieldDescriptor.FieldType.MULTI_LANG, false)));
+        assertTrue(multi.contains("import com.esposte.prestajava.core.MultiLangField;"));
+    }
+
+    @Test
+    public void testMaxSizeIgnoredForNonStringFields() {
+        String src = new EntityGenerator().generate("p", "products", Arrays.asList(
+                new FieldDescriptor("price", "price", FieldDescriptor.FieldType.DECIMAL, false, false, false, 20, null)));
+        assertFalse(src.contains("exceeds max length"));
+    }
+
+    @Test
+    public void testDateTimeWrittenInPrestaShopFormat() {
+        String src = new EntityGenerator().generate("p", "products", Arrays.asList(
+                new FieldDescriptor("date_upd", "dateUpd", FieldDescriptor.FieldType.LOCAL_DATE_TIME, false)));
+        assertTrue(src.contains("DateTimeFormatter.ofPattern(\"yyyy-MM-dd HH:mm:ss\")"));
+        assertFalse(src.contains("dateUpd.toString()"));
+    }
+
+    @Test
+    public void testNamingEdgeCases() {
+        assertEquals("glass", EntityGenerator.toSingular("glass"));
+        assertEquals("address", EntityGenerator.toSingular("addresses"));
+        assertEquals("OrderDetail", EntityGenerator.toClassName("order__details"));
+        assertEquals("Stock", EntityGenerator.toClassName("stock"));
+    }
 }

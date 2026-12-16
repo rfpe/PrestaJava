@@ -48,8 +48,8 @@ public class Category implements PSEntity {
         XmlHelper.writeInt(el, "id_shop_default", idShopDefault);
         XmlHelper.writeBoolean(el, "is_root_category", isRootCategory);
         XmlHelper.writeString(el, "position", position);
-        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.toString() : null);
-        XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.toString() : null);
+        XmlHelper.writeString(el, "date_add", dateAdd != null ? dateAdd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
+        XmlHelper.writeString(el, "date_upd", dateUpd != null ? dateUpd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
         XmlHelper.writeMultiLang(el, "name", name);
         XmlHelper.writeMultiLang(el, "link_rewrite", linkRewrite);
         XmlHelper.writeMultiLang(el, "description", description);
