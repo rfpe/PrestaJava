@@ -21,7 +21,7 @@
         <!-- release (not source/target) also checks the JDK API: builds on 17/21 still target 11 -->
         <maven.compiler.release>11</maven.compiler.release>
         <junit.version>4.13.2</junit.version>
-        <wiremock.version>2.35.1</wiremock.version>
+        <wiremock.version>3.0.1</wiremock.version>
         <slf4j.version>1.7.36</slf4j.version>
         <jacoco.version>0.8.16</jacoco.version>
 
