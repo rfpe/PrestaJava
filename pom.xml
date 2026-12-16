@@ -9,7 +9,7 @@
     <version>0.2</version>
     <packaging>pom</packaging>
     <name>PrestaJava</name>
-    <description>Java API client for the PrestaShop 8.x WebService REST API (not yet validated on PrestaShop 9)</description>
+    <description>Java API client for the PrestaShop 8.x WebService REST API (validated on 8.0.5 and 8.2.9)</description>
 
     <modules>
         <module>prestajava-core</module>

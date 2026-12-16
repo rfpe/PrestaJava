@@ -17,7 +17,7 @@
         Developer tool: generates PSEntity Java classes from the PrestaShop 8.x schema
         introspection endpoint (GET /api/{resource}?schema=blank) or a local XML file.
         Not a runtime dependency — used only at development time.
-        Not yet validated on PrestaShop 9.
+        Validated on PrestaShop 8.0.5 and 8.2.9; see docs/compatibility.md for 1.7 and 9.
     </description>
 
     <dependencies>

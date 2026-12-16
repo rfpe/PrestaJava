@@ -7,12 +7,19 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Java 11+](https://img.shields.io/badge/Java-11%2B-blue?logo=openjdk)](https://adoptium.net/)
 [![Maven](https://img.shields.io/badge/Build-Maven-orange?logo=apachemaven)](https://maven.apache.org/)
-[![PrestaShop 8.x](https://img.shields.io/badge/PrestaShop-8.x-purple)](https://www.prestashop-project.org/)
+[![PrestaShop 8.x](https://img.shields.io/badge/PrestaShop-8.0%20%7C%208.2-purple)](docs/compatibility.md)
 
 A type-safe, zero-dependency Java client library for the PrestaShop WebService REST API.
 
-> **Compatibility:** Tested and validated against **PrestaShop 8.x** (specifically 8.0.5).
-> PrestaShop 9 is not yet tested — the WebService API changed between major versions and may require updates to codegen and/or the HTTP layer.
+> **Compatibility:** validated against **PrestaShop 8.x** (8.0.5 and 8.2.9, the latest 8.x release).
+>
+> | PrestaShop | Status |
+> |---|---|
+> | **8.0.5, 8.2.9** | ✅ Supported: live tests pass; entities match the schema (8.2.9 adds 3 unmapped fields) |
+> | 9.2.1 | ⚠️ Not yet supported: live tests pass, but some entities differ from the 9.x schema (resources added/removed, fields, length limits) |
+> | 1.7.8.11 | ⚠️ Not yet supported: live tests pass, but codegen fails on 15 resources (PrestaShop returns HTTP 500 for their schema) |
+>
+> Details: [docs/compatibility.md](docs/compatibility.md).
 
 ---
 
@@ -278,6 +285,21 @@ dev/shop.sh status   # GET /api/ with the dev key
 dev/shop.sh down     # stop and delete everything, including the database
 ```
 
+Other PrestaShop versions, or several shops side by side, are selected with environment variables (each version gets its own Docker Compose project):
+
+```bash
+PS_VERSION=8.2.9 SHOP_PORT=8082 MYSQL_PORT=3382 dev/shop.sh up
+```
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PS_VERSION` | `8.0.5` | `prestashop/prestashop` image tag |
+| `MYSQL_VERSION` | `5.7` | `mysql` image tag |
+| `SHOP_PORT` | `8080` | Shop port on 127.0.0.1 |
+| `MYSQL_PORT` | `3307` | MySQL port on 127.0.0.1 |
+
+Pass the same variables to `status` and `down`.
+
 ### Access
 
 | What | Value |
@@ -306,7 +328,7 @@ The tests create and delete their own manufacturers. On demo data they only perf
 
 ## Known API Behaviours
 
-These are quirks of the PrestaShop 8.0.5 WebService API that affect this client:
+These are quirks of the PrestaShop WebService API (observed on 8.0.5; the bracket behaviour also on 8.2.9, 9.2.1 and 1.7.8.11) that affect this client:
 
 - **`%` wildcard in filters** — PrestaShop sanitizes `%` from filter values before the SQL query, so `filter[reference]=[demo%]` returns no results. Use exact values or integer field filters instead.
 - **Brackets in filter values** — `filter[name]=[A[x]B]` is not an error: PrestaShop ignores the filter and returns every record. `FilterQuery` rejects such values.
