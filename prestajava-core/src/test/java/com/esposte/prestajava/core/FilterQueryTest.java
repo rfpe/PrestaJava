@@ -71,7 +71,52 @@ public class FilterQueryTest {
     public void testWildcardValue() {
         FilterQuery<StubEntity> q = new FilterQuery<>(null);
         q.where("name", "%apple%");
-        assertTrue(q.buildQueryString().contains("filter[name]=[%apple%]"));
+        assertTrue(q.buildQueryString().contains("filter[name]=[%25apple%25]"));
+    }
+
+    @Test
+    public void testValueCannotInjectQueryParameters() {
+        FilterQuery<StubEntity> q = new FilterQuery<>(null);
+        q.where("name", "x]&display=[passwd]&filter[id]=[1");
+        String qs = q.buildQueryString();
+        assertTrue(qs.startsWith("filter[name]=[x%5D%26display%3D%5Bpasswd%5D%26filter%5Bid%5D%3D%5B1]&"));
+        assertEquals(2, qs.split("&").length);
+    }
+
+    @Test
+    public void testValueWithSpacesAndOperatorsIsEncoded() {
+        FilterQuery<StubEntity> q = new FilterQuery<>(null);
+        q.where("id", "1|5").where("name", "Blue shirt");
+        String qs = q.buildQueryString();
+        assertTrue(qs.contains("filter[id]=[1%7C5]"));
+        assertTrue(qs.contains("filter[name]=[Blue+shirt]"));
+    }
+
+    @Test
+    public void testMultiLangFilter() {
+        FilterQuery<StubEntity> q = new FilterQuery<>(null);
+        q.where("name", 2, "Widget");
+        assertTrue(q.buildQueryString().startsWith("filter[name][2]=[Widget]&"));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testMultiLangFilterRejectsInvalidLangId() {
+        new FilterQuery<StubEntity>(null).where("name", 0, "Widget");
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testInvalidFilterFieldRejected() {
+        new FilterQuery<StubEntity>(null).where("name]=[x]&a[", "v");
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testInvalidDisplayFieldRejected() {
+        new FilterQuery<StubEntity>(null).display("id", "name&x=1");
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testInvalidSortFieldRejected() {
+        new FilterQuery<StubEntity>(null).sortBy("price]&x=[", SortOrder.ASC);
     }
 
     @Test

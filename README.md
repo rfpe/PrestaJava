@@ -1,5 +1,10 @@
 # PrestaJava
 
+[![CI](https://github.com/rfpe/PrestaJava/actions/workflows/ci.yml/badge.svg)](https://github.com/rfpe/PrestaJava/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/rfpe/PrestaJava/actions/workflows/codeql.yml/badge.svg)](https://github.com/rfpe/PrestaJava/actions/workflows/codeql.yml)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=rfpe_PrestaJava&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=rfpe_PrestaJava)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=rfpe_PrestaJava&metric=coverage)](https://sonarcloud.io/summary/new_code?id=rfpe_PrestaJava)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Java 11+](https://img.shields.io/badge/Java-11%2B-blue?logo=openjdk)](https://adoptium.net/)
 [![Maven](https://img.shields.io/badge/Build-Maven-orange?logo=apachemaven)](https://maven.apache.org/)
 [![PrestaShop 8.x](https://img.shields.io/badge/PrestaShop-8.x-purple)](https://www.prestashop-project.org/)
@@ -61,7 +66,7 @@ Add `prestajava-core` to your Maven project:
 </dependency>
 ```
 
-> **Not yet on Maven Central.** Until a release is published, build and install locally with `mvn install` from the repo root, or consume via GitHub Packages at `https://maven.pkg.github.com/rfpe/prestajava`.
+> **Not yet on Maven Central.** Until a release is published, build and install locally with `mvn install` from the repo root, or consume via GitHub Packages at `https://maven.pkg.github.com/rfpe/PrestaJava`.
 
 ---
 
@@ -70,7 +75,7 @@ Add `prestajava-core` to your Maven project:
 ```java
 PrestaShopClient client = PrestaShopClient.builder()
     .baseUrl("http://localhost:8080")
-    .apiKey("YOUR_API_KEY")
+    .apiKey(System.getenv("PRESTASHOP_API_KEY")) // never hardcode the key
     .build();
 
 // Get a product by ID
@@ -94,7 +99,9 @@ client.resource(Manufacturer.class).delete(created.getId());
 List<Integer> ids = client.resource(Product.class).list();
 ```
 
-See [`prestajava-core/src/main/java/com/esposte/prestajava/sample/UsageExamples.java`](prestajava-core/src/main/java/com/esposte/prestajava/sample/UsageExamples.java) for a full runnable example covering products, manufacturers, orders, stock, and categories.
+See [`prestajava-core/src/main/java/com/esposte/prestajava/sample/UsageExamples.java`](prestajava-core/src/main/java/com/esposte/prestajava/sample/UsageExamples.java) for a full runnable example covering products, manufacturers, orders, stock, and categories. It reads the shop URL and key from the `PRESTASHOP_URL` and `PRESTASHOP_API_KEY` environment variables.
+
+> **Use HTTPS outside local development.** The API key is sent with HTTP Basic auth on every request, so over plain `http://` anyone on the network path can read it.
 
 ---
 
@@ -116,7 +123,8 @@ List<Product> products = client.resource(Product.class)
 List<Product> page = client.resource(Product.class)
     .filter()
     .display("full")
-    .limit(20, 10)
+    .offset(20)
+    .limit(10)
     .fetch();
 
 // Select specific fields only
@@ -125,6 +133,8 @@ List<Product> slim = client.resource(Product.class)
     .display("id", "reference", "price")
     .fetch();
 ```
+
+Filter values are URL-encoded for you, so they can contain spaces, `&` or `]`. Field names (in `where`, `display` and `sortBy`) may only contain letters, digits and `_`; anything else throws `IllegalArgumentException`.
 
 ---
 
@@ -149,7 +159,7 @@ To filter on a translatable field, use the per-language syntax:
 
 ```java
 // filter[name][1]=[My Product]
-.where("name][1", "My Product")
+.where("name", 1, "My Product")
 ```
 
 ---
@@ -206,7 +216,22 @@ Run tests:
 mvn test                           # all tests
 mvn test -Dtest=FilterQueryTest    # single test class
 mvn test -pl prestajava-core       # one sub-module
+mvn verify                         # tests + JaCoCo coverage report
 ```
+
+Coverage reports are written to `<module>/target/site/jacoco/index.html`.
+
+### Continuous integration
+
+GitHub Actions (free for public repositories) runs on every push and pull request:
+
+| Workflow | What it does |
+|---|---|
+| [`ci.yml`](.github/workflows/ci.yml) | Builds and tests on JDK 11, 17 and 21, measures coverage with JaCoCo, then sends results to [SonarQube Cloud](https://sonarcloud.io/summary/new_code?id=rfpe_PrestaJava) for static analysis. |
+| [`codeql.yml`](.github/workflows/codeql.yml) | GitHub CodeQL security scan (also weekly). Findings appear under **Security → Code scanning**. |
+| [`dependabot.yml`](.github/dependabot.yml) | Weekly pull requests for outdated Maven dependencies and Actions. |
+
+Generated entity classes (`entities/`) and the sample are excluded from coverage.
 
 ---
 
@@ -215,10 +240,13 @@ mvn test -pl prestajava-core       # one sub-module
 Generate entity classes from a live shop's schema introspection endpoint:
 
 ```bash
+# The key can be passed with --key, but the environment variable keeps it
+# out of your shell history and the process list
+export PRESTASHOP_API_KEY=YOUR_API_KEY
+
 # Single resource
 java -jar prestajava-codegen/target/prestajava-codegen-0.2-jar-with-dependencies.jar \
   --url http://localhost:8080 \
-  --key YOUR_API_KEY \
   --resource products \
   --package com.esposte.prestajava.entities \
   --output prestajava-core/src/main/java
@@ -226,7 +254,6 @@ java -jar prestajava-codegen/target/prestajava-codegen-0.2-jar-with-dependencies
 # All resources at once
 java -jar prestajava-codegen/target/prestajava-codegen-0.2-jar-with-dependencies.jar \
   --url http://localhost:8080 \
-  --key YOUR_API_KEY \
   --all \
   --package com.esposte.prestajava.entities \
   --output prestajava-core/src/main/java
@@ -315,7 +342,7 @@ These are quirks of the PrestaShop 8.0.5 WebService API that affect this client:
 - **`%` wildcard in filters** — PrestaShop sanitizes `%` from filter values before the SQL query, so `filter[reference]=[demo%]` returns no results. Use exact values or integer field filters instead.
 - **Sort on `date_add` for orders** — `sort=[date_add_DESC]` returns HTTP 500 on the orders endpoint. Use `sort=[id_DESC]` as a workaround.
 - **`search` resource** — Returns HTTP 400 on the blank-schema endpoint. It is not a standard CRUD resource and cannot be used with this client.
-- **Multilingual field filters** — To filter on a translatable field use the per-language syntax `filter[name][LANG_ID]=[value]`. Plain `filter[name]=[value]` is not supported.
+- **Multilingual field filters** — To filter on a translatable field use the per-language syntax `filter[name][LANG_ID]=[value]` (`.where("name", langId, value)`). Plain `filter[name]=[value]` is not supported.
 
 ---
 

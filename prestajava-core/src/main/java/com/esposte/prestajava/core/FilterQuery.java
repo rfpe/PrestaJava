@@ -1,7 +1,10 @@
 package com.esposte.prestajava.core;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -26,6 +29,9 @@ import java.util.stream.Collectors;
  */
 public class FilterQuery<T extends PSEntity> {
 
+    /** Field names are restricted to PrestaShop's snake_case identifiers to prevent query injection. */
+    private static final Pattern FIELD_NAME = Pattern.compile("[A-Za-z0-9_]+");
+
     private final ResourceContext<T> context;
 
     private final List<String[]> filters = new ArrayList<>();
@@ -47,7 +53,19 @@ public class FilterQuery<T extends PSEntity> {
      * </p>
      */
     public FilterQuery<T> where(String field, Object value) {
-        filters.add(new String[]{field, String.valueOf(value)});
+        filters.add(new String[]{requireFieldName(field), String.valueOf(value)});
+        return this;
+    }
+
+    /**
+     * Adds a filter on a multilingual field for one language,
+     * producing {@code filter[field][langId]=[value]}.
+     */
+    public FilterQuery<T> where(String field, int langId, Object value) {
+        if (langId <= 0) {
+            throw new IllegalArgumentException("langId must be positive, got " + langId);
+        }
+        filters.add(new String[]{requireFieldName(field) + "][" + langId, String.valueOf(value)});
         return this;
     }
 
@@ -59,6 +77,7 @@ public class FilterQuery<T extends PSEntity> {
         if (fields.length == 1 && "full".equals(fields[0])) {
             this.display = "full";
         } else {
+            for (String f : fields) requireFieldName(f);
             this.display = "[" + String.join(",", fields) + "]";
         }
         return this;
@@ -75,7 +94,7 @@ public class FilterQuery<T extends PSEntity> {
     }
 
     public FilterQuery<T> sortBy(String field, SortOrder order) {
-        this.sortField = field;
+        this.sortField = requireFieldName(field);
         this.sortOrder = order;
         return this;
     }
@@ -93,7 +112,10 @@ public class FilterQuery<T extends PSEntity> {
         List<String> parts = new ArrayList<>();
 
         for (String[] filter : filters) {
-            parts.add("filter[" + filter[0] + "]=[" + filter[1] + "]");
+            // Encode the value so characters like & # ] cannot break out of the filter
+            // and inject extra query parameters. PHP decodes it before PrestaShop parses it,
+            // so operators such as [1|5] or [1,10] keep working.
+            parts.add("filter[" + filter[0] + "]=[" + URLEncoder.encode(filter[1], StandardCharsets.UTF_8) + "]");
         }
 
         parts.add("display=" + display);
@@ -112,5 +134,13 @@ public class FilterQuery<T extends PSEntity> {
         }
 
         return parts.stream().collect(Collectors.joining("&"));
+    }
+
+    private static String requireFieldName(String field) {
+        if (field == null || !FIELD_NAME.matcher(field).matches()) {
+            throw new IllegalArgumentException("Invalid field name: '" + field
+                    + "' (only letters, digits and underscore are allowed)");
+        }
+        return field;
     }
 }
