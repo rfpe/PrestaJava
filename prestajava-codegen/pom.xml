@@ -21,10 +21,6 @@
     </description>
 
     <dependencies>
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-        </dependency>
         <!-- CLI argument parsing -->
         <dependency>
             <groupId>commons-cli</groupId>

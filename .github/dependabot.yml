@@ -4,6 +4,12 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # WireMock 2.x (wiremock-jre8) uses the slf4j 1.7 API, which cannot load an
+      # slf4j 2.x provider: test logging would be silently dropped. Upgrade slf4j
+      # together with WireMock 3.
+      - dependency-name: "org.slf4j:*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
