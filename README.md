@@ -335,6 +335,12 @@ PRESTASHOP_IT_URL=http://localhost:8080 mvn test -pl prestajava-core -Dtest=Live
 
 The tests create and delete their own manufacturers. On demo data they only perform reads and unchanged updates.
 
+In CI, the [Live tests](.github/workflows/live-tests.yml) workflow runs them against PrestaShop 8.2.9, 8.0.5, 9.2.1 and 1.7.8.11 in parallel. Installing the shops takes a few minutes, so it does not run on every push, only:
+
+- on pull requests with the **`live-tests`** label (when the label is added and on every later push). Add it to PRs that change entities, the codegen or how requests are built;
+- every Monday on `main`, to catch changes in the PrestaShop images;
+- manually from **Actions → Live tests → Run workflow**, for all versions or one.
+
 ---
 
 ## Known API Behaviours
